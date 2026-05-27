@@ -1,0 +1,2949 @@
+/* ============ Reset & Variables ============ */
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  /* Solvely 主站浅色调（复用 Tarot） */
+  --solvely-bg-1: #e8eafc;
+  --solvely-bg-2: #f0e8fc;
+  --solvely-purple: #7a5cf0;
+  --solvely-blue: #4a80f0;
+  --solvely-grad: linear-gradient(135deg, #4a80f0 0%, #a060f0 50%, #d060f0 100%);
+  --solvely-text: #1a1a2e;
+  --solvely-text-light: #6a6a85;
+  --solvely-border: #e0e0f0;
+  --solvely-sidebar: #ffffff;
+  --solvely-card: rgba(255, 255, 255, 0.6);
+
+  /* Soul Pact: Dark Purple (回归最初版本 + 边缘发光) */
+  --sp-bg-1: #0a0612;             /* 深紫黑（主背景底） */
+  --sp-bg-2: #1a0f2e;             /* 深紫 */
+  --sp-bg-3: #2a1648;             /* 中紫 */
+  --sp-bg-warm: #3a1a52;          /* 暖紫提亮点 */
+  --sp-gold: #d4b06a;
+  --sp-gold-bright: #f4d490;
+  --sp-gold-dim: #8a7044;
+  --sp-text: #e8dfc8;             /* 米黄文字 */
+  --sp-text-dim: #a89a7c;
+  --sp-purple: #6a3aa0;            /* 主紫 */
+  --sp-purple-bright: #a878e0;     /* 亮紫 */
+  --sp-moonlight: #c8b8e8;        /* 月光紫 */
+  --sp-rose-gold: #d49888;        /* 玫瑰金 */
+  --sp-rose-gold-bright: #e8b8a0;
+  --sp-mint: #88c8b8;             /* 薄荷青（保留备用） */
+  --sp-aqua: #6a90c0;             /* 紫蓝（极少用） */
+  --sp-aqua-deep: #4a6aa0;
+  --sp-crimson: #8a3030;          /* 血红 */
+  --sp-crimson-bright: #b85050;
+  --sp-wax: #b54858;              /* 蜡封红 */
+
+  /* 边缘发光: 纯金色双层（外散光 + 内高光） */
+  --sp-glow-gold-outer: 0 0 32px rgba(244, 212, 144, 0.40);
+  --sp-glow-gold-inner: 0 0 14px rgba(244, 212, 144, 0.30);
+  --sp-glow-gold-soft: 0 0 18px rgba(212, 176, 106, 0.25);
+
+  /* 羊皮纸（初版 — 简洁干净米黄）*/
+  --parch-1: #f0e2b8;
+  --parch-2: #e4d098;
+  --parch-3: #c9b07a;
+  --parch-ink: #2a1f0a;
+}
+
+html, body {
+  font-family: 'Inter', -apple-system, sans-serif;
+  color: var(--solvely-text);
+  overflow: hidden;
+  height: 100vh;
+  width: 100vw;
+  /* 防止 view 切换瞬间白屏 — body 兜底深紫色 */
+  background: var(--sp-bg-1);
+}
+
+/* ============ View 基础 ============ */
+.view {
+  position: fixed;
+  inset: 0;
+  display: none;
+  overflow: hidden;
+}
+.view.active { display: flex; }
+
+.view-light {
+  background: linear-gradient(135deg, var(--solvely-bg-1) 0%, var(--solvely-bg-2) 100%);
+}
+
+.view-dark {
+  background:
+    radial-gradient(ellipse 80% 50% at 30% 20%, rgba(106, 58, 160, 0.32) 0%, transparent 65%),
+    radial-gradient(ellipse 60% 60% at 80% 80%, rgba(74, 40, 128, 0.28) 0%, transparent 65%),
+    radial-gradient(ellipse at center, var(--sp-bg-2) 0%, var(--sp-bg-1) 100%);
+  color: var(--sp-text);
+  font-family: 'Cormorant Garamond', serif;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+/* ============ 流光晕层（柔和紫色光斑缓动）============ */
+.view-dark::before {
+  content: '';
+  position: absolute;
+  inset: -15%;
+  background:
+    radial-gradient(ellipse 26% 20% at 22% 28%, rgba(168, 120, 232, 0.16) 0%, transparent 60%),
+    radial-gradient(ellipse 30% 26% at 78% 72%, rgba(212, 152, 136, 0.10) 0%, transparent 65%),
+    radial-gradient(ellipse 22% 16% at 60% 35%, rgba(244, 212, 144, 0.08) 0%, transparent 60%);
+  filter: blur(40px);
+  animation: nebulaDrift 30s ease-in-out infinite;
+  pointer-events: none;
+  z-index: 0;
+  will-change: transform;
+}
+.view-dark::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 14% 10% at 70% 22%, rgba(244, 212, 144, 0.10) 0%, transparent 70%),
+    radial-gradient(ellipse 12% 8% at 30% 75%, rgba(212, 176, 106, 0.08) 0%, transparent 70%);
+  filter: blur(24px);
+  animation: lightBeams 22s ease-in-out infinite;
+  pointer-events: none;
+  z-index: 0;
+}
+@keyframes nebulaDrift {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  50% { transform: translate(2%, -1.5%) scale(1.04); }
+}
+@keyframes lightBeams {
+  0%, 100% { opacity: 0.6; }
+  50% { opacity: 1; }
+}
+
+/* ============ 星粉背景（金色星点）============ */
+.bg-stars {
+  position: absolute;
+  inset: 0;
+  background-image:
+    radial-gradient(1px 1px at 20% 30%, rgba(212, 176, 106, 0.7), transparent),
+    radial-gradient(1px 1px at 60% 70%, rgba(212, 176, 106, 0.5), transparent),
+    radial-gradient(2px 2px at 80% 20%, rgba(244, 212, 144, 0.6), transparent),
+    radial-gradient(1px 1px at 30% 80%, rgba(212, 176, 106, 0.4), transparent),
+    radial-gradient(1px 1px at 50% 50%, rgba(244, 212, 144, 0.5), transparent),
+    radial-gradient(1.5px 1.5px at 10% 90%, rgba(212, 176, 106, 0.55), transparent),
+    radial-gradient(1px 1px at 90% 60%, rgba(244, 212, 144, 0.4), transparent),
+    radial-gradient(2px 2px at 40% 40%, rgba(212, 176, 106, 0.5), transparent),
+    radial-gradient(1px 1px at 70% 85%, rgba(244, 212, 144, 0.55), transparent),
+    radial-gradient(1px 1px at 25% 15%, rgba(212, 176, 106, 0.45), transparent),
+    radial-gradient(1.5px 1.5px at 85% 75%, rgba(232, 168, 144, 0.4), transparent),
+    radial-gradient(1px 1px at 55% 25%, rgba(244, 212, 144, 0.45), transparent);
+  background-size: 600px 600px;
+  pointer-events: none;
+  animation: starsTwinkle 8s ease-in-out infinite;
+}
+@keyframes starsTwinkle {
+  0%, 100% { opacity: 0.65; }
+  50% { opacity: 1; }
+}
+
+/* 漂浮紫雾（用 opacity 变化省 GPU，加强版） */
+.floating-mist {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 560px 130px at 20% 85%, rgba(168, 120, 232, 0.32), transparent 70%),
+    radial-gradient(ellipse 640px 150px at 75% 90%, rgba(106, 58, 160, 0.28), transparent 70%),
+    radial-gradient(ellipse 500px 120px at 50% 15%, rgba(212, 152, 232, 0.26), transparent 70%),
+    radial-gradient(ellipse 380px 90px at 35% 40%, rgba(244, 212, 144, 0.10), transparent 70%);
+  opacity: 0.95;
+  animation: mistBreath 18s ease-in-out infinite;
+  will-change: opacity;
+}
+@keyframes mistBreath {
+  0%, 100% { opacity: 0.7; }
+  50% { opacity: 1; }
+}
+
+/* ============ Drifting Words — 透明梦幻光电漂浮 ============ */
+.drifting-words {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 1;
+}
+.drift-word {
+  position: absolute;
+  font-family: 'Cormorant Garamond', 'IM Fell English SC', serif;
+  font-style: italic;
+  font-size: 18px;
+  letter-spacing: 1.5px;
+  color: rgba(244, 212, 144, 0.32);
+  text-shadow:
+    0 0 12px rgba(244, 212, 144, 0.55),
+    0 0 26px rgba(212, 176, 106, 0.35);
+  white-space: nowrap;
+  text-transform: lowercase;
+  opacity: 0;
+  filter: blur(0.4px);
+  animation: driftFloat var(--duration, 18s) ease-in-out infinite;
+  animation-delay: var(--delay, 0s);
+  will-change: transform, opacity, filter;
+}
+.drift-word::after { display: none; }
+.drift-word.moon {
+  color: rgba(212, 196, 244, 0.32);
+  text-shadow: 0 0 12px rgba(168, 120, 232, 0.55), 0 0 26px rgba(106, 58, 160, 0.38);
+}
+.drift-word.rose {
+  color: rgba(244, 196, 172, 0.32);
+  text-shadow: 0 0 12px rgba(232, 168, 144, 0.55), 0 0 26px rgba(181, 72, 88, 0.35);
+}
+.drift-word.gold {
+  color: rgba(244, 212, 144, 0.38);
+  text-shadow: 0 0 12px rgba(244, 212, 144, 0.65), 0 0 28px rgba(212, 176, 106, 0.4);
+}
+.drift-word.large { font-size: 24px; letter-spacing: 2.5px; }
+.drift-word.small { font-size: 14px; letter-spacing: 1.2px; }
+@keyframes driftFloat {
+  0%   { opacity: 0; transform: translateY(30px) scale(0.78); filter: blur(8px); }
+  15%  { opacity: 0.4; filter: blur(1.5px); }
+  35%  { opacity: 0.85; transform: translateY(8px) scale(1); filter: blur(0.4px); }
+  65%  { opacity: 0.75; transform: translateY(-10px) scale(1.05); filter: blur(0.6px); }
+  100% { opacity: 0; transform: translateY(-50px) scale(1.18); filter: blur(8px); }
+}
+
+/* 漂浮金粉粒子（向上漂浮，营造梦幻感） */
+.gold-particles {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+.gold-particle {
+  position: absolute;
+  width: 4px; height: 4px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(244, 212, 144, 0.9) 0%, rgba(244, 212, 144, 0) 70%);
+  animation: particleRise linear infinite;
+  opacity: 0;
+  will-change: transform, opacity;
+}
+@keyframes particleRise {
+  0% { transform: translateY(20px) scale(0.5); opacity: 0; }
+  15% { opacity: 1; }
+  85% { opacity: 1; }
+  100% { transform: translateY(-110vh) scale(1.2); opacity: 0; }
+}
+.gold-particle.rose { background: radial-gradient(circle, rgba(232, 168, 144, 0.85) 0%, rgba(232, 168, 144, 0) 70%); }
+.gold-particle.moon { background: radial-gradient(circle, rgba(200, 212, 240, 0.85) 0%, rgba(200, 212, 240, 0) 70%); width: 3px; height: 3px; }
+
+/* ============ Solvely 主站 Sidebar（复用 Tarot）============ */
+.sidebar {
+  width: 240px;
+  background: var(--solvely-sidebar);
+  border-right: 1px solid var(--solvely-border);
+  display: flex;
+  flex-direction: column;
+  padding: 20px 12px;
+  flex-shrink: 0;
+}
+.sidebar-logo { display: flex; align-items: center; gap: 10px; padding: 8px 12px; margin-bottom: 24px; }
+.logo-icon { width: 36px; height: 36px; border-radius: 9px; object-fit: cover; display: block; }
+.logo-text { font-weight: 700; font-size: 16px; color: var(--solvely-text); }
+.sidebar-nav { flex: 1; display: flex; flex-direction: column; gap: 4px; }
+.nav-item {
+  padding: 10px 14px;
+  border-radius: 8px;
+  text-decoration: none;
+  color: var(--solvely-text);
+  font-size: 14px;
+  font-weight: 500;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  transition: background 0.15s;
+}
+.nav-item:hover { background: #f5f5fa; }
+.nav-item.active { background: #f0f0fa; color: var(--solvely-purple); font-weight: 600; }
+.nav-item-new {
+  position: relative;
+  background: linear-gradient(90deg, rgba(122, 92, 240, 0.08) 0%, rgba(208, 96, 240, 0.05) 100%);
+  cursor: pointer;
+}
+.nav-item-new:hover {
+  background: linear-gradient(90deg, rgba(122, 92, 240, 0.15) 0%, rgba(208, 96, 240, 0.1) 100%);
+}
+.badge-new {
+  margin-left: auto;
+  font-size: 9px;
+  padding: 2px 6px;
+  background: var(--solvely-grad);
+  color: #fff;
+  border-radius: 8px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+}
+.sidebar-bottom { display: flex; flex-direction: column; gap: 12px; padding-top: 12px; border-top: 1px solid var(--solvely-border); }
+.upgrade-btn {
+  position: relative;
+  background: linear-gradient(90deg, #ffc94d 0%, #ffa030 100%);
+  border: none;
+  border-radius: 10px;
+  padding: 10px 16px;
+  font-weight: 700;
+  font-size: 14px;
+  color: #fff;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+.discount {
+  position: absolute; top: -8px; left: -8px;
+  background: #ff4040; color: #fff;
+  font-size: 9px; font-weight: 700;
+  border-radius: 50%; width: 32px; height: 32px;
+  display: flex; align-items: center; justify-content: center;
+  text-align: center; line-height: 1.1;
+  transform: rotate(-15deg);
+}
+.user-badge { display: flex; align-items: center; gap: 10px; padding: 8px; border-radius: 8px; }
+.user-avatar {
+  width: 28px; height: 28px; border-radius: 50%;
+  background: #b0b0c0; color: #fff;
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 600; font-size: 12px;
+}
+.user-badge span { font-size: 12px; color: var(--solvely-text-light); }
+
+.main-content {
+  flex: 1;
+  padding: 60px 80px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.hero-title {
+  font-size: 42px; font-weight: 700;
+  background: var(--solvely-grad);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  text-align: center;
+  margin-bottom: 16px;
+}
+.hero-subtitle {
+  font-size: 18px; font-weight: 600; color: #4a4a5e;
+  text-align: center; margin-bottom: 40px;
+  letter-spacing: 0.1px;
+}
+.solver-card {
+  width: 100%; max-width: 720px;
+  background: var(--solvely-card);
+  backdrop-filter: blur(20px);
+  border: 1px solid #d8d4ff;
+  border-radius: 20px;
+  padding: 8px 8px 16px 8px;
+  margin-bottom: 32px;
+  box-shadow: 0 4px 24px rgba(122, 92, 240, 0.08);
+}
+.solver-tabs { display: flex; gap: 4px; padding: 8px; border-bottom: 1px solid #e8e4ff; }
+.tab {
+  padding: 8px 16px; font-size: 14px;
+  color: var(--solvely-text-light);
+  border-radius: 8px; cursor: pointer;
+}
+.tab.active {
+  background: #fff; color: var(--solvely-text);
+  font-weight: 600;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.05);
+}
+.solver-body { padding: 16px; }
+.upload-area {
+  border: 2px dashed #d0d0e8;
+  border-radius: 14px;
+  padding: 28px 20px;
+  text-align: center;
+  background: rgba(255,255,255,0.4);
+}
+.upload-title { font-size: 14px; color: var(--solvely-text); margin-bottom: 6px; }
+.upload-title strong { color: var(--solvely-purple); }
+.upload-sub { font-size: 12px; color: var(--solvely-text-light); }
+.solver-placeholder {
+  margin-top: 16px;
+  font-size: 14px; color: var(--solvely-text-light);
+  padding: 16px;
+  background: rgba(255,255,255,0.5);
+  border-radius: 10px;
+}
+.solver-footer {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-top: 16px;
+  font-size: 13px; color: var(--solvely-text-light);
+}
+.solver-actions { display: flex; gap: 8px; align-items: center; }
+.model-select {
+  font-size: 13px; padding: 6px 10px;
+  border-radius: 8px; border: 1px solid #d8d4ff;
+  background: #fff;
+}
+.solve-btn {
+  background: var(--solvely-grad);
+  color: #fff; border: none; padding: 8px 24px;
+  border-radius: 10px; font-weight: 700; font-size: 14px;
+  cursor: pointer;
+}
+
+/* ============ Pact Banner (浅色入口卡片) ============ */
+.pact-banner {
+  position: relative;
+  width: 100%; max-width: 720px;
+  border-radius: 20px;
+  padding: 28px 32px;
+  background: linear-gradient(135deg, #1a0c2a 0%, #3a1648 50%, #5a2068 100%);
+  color: #f4e8c8;
+  overflow: hidden;
+  cursor: pointer;
+  box-shadow: 0 6px 30px rgba(60, 20, 80, 0.25);
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+.pact-banner:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 40px rgba(60, 20, 80, 0.35);
+}
+.banner-glow {
+  position: absolute;
+  inset: -50%;
+  background: radial-gradient(circle at 30% 30%, rgba(212, 176, 106, 0.3) 0%, transparent 40%);
+  pointer-events: none;
+  animation: bannerGlow 6s ease-in-out infinite;
+}
+@keyframes bannerGlow {
+  0%, 100% { opacity: 0.4; transform: rotate(0deg); }
+  50% { opacity: 0.8; transform: rotate(180deg); }
+}
+.banner-content {
+  position: relative;
+  display: flex; align-items: center; gap: 20px;
+}
+.banner-icon {
+  position: relative;
+  width: 56px; height: 56px;
+  flex-shrink: 0;
+}
+.banner-ring {
+  position: absolute;
+  width: 36px; height: 36px;
+  border: 1.5px solid var(--sp-gold);
+  border-radius: 50%;
+  box-shadow: 0 0 12px rgba(212, 176, 106, 0.6);
+}
+.banner-ring-a { top: 8px; left: 0; animation: ringPulse 3s ease-in-out infinite; }
+.banner-ring-b { top: 8px; left: 20px; animation: ringPulse 3s ease-in-out infinite 1.5s; }
+@keyframes ringPulse {
+  0%, 100% { transform: scale(1); opacity: 0.8; }
+  50% { transform: scale(1.1); opacity: 1; }
+}
+.banner-text { flex: 1; }
+.banner-text h3 {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 22px; font-weight: 600;
+  color: var(--sp-gold-bright);
+  margin-bottom: 4px;
+  letter-spacing: 0.4px;
+}
+.banner-text p {
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic; font-size: 15px;
+  color: #d4c8a8;
+}
+.banner-btn {
+  background: rgba(212, 176, 106, 0.15);
+  border: 1px solid var(--sp-gold);
+  color: var(--sp-gold-bright);
+  padding: 10px 18px;
+  border-radius: 10px;
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 15px; font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.2s;
+}
+.banner-btn:hover { background: rgba(212, 176, 106, 0.3); }
+
+/* ============ Entry View ============ */
+#view-entry { animation: entryFadeIn 0.8s ease; }
+@keyframes entryFadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+.entry-content {
+  position: relative; z-index: 2;
+  text-align: center;
+  animation: entryFadeIn 1.2s ease 0.2s both;
+}
+.entry-sigil {
+  position: relative;
+  width: 140px; height: 140px;
+  margin: 0 auto 32px;
+}
+.sigil-ring {
+  position: absolute; inset: 0;
+  border: 1.5px solid var(--sp-gold);
+  border-radius: 50%;
+  box-shadow:
+    0 0 40px rgba(212, 176, 106, 0.5),
+    inset 0 0 30px rgba(212, 176, 106, 0.3);
+  animation: sigilRotate 12s linear infinite;
+}
+.sigil-ring::before, .sigil-ring::after {
+  content: '';
+  position: absolute;
+  inset: -12px;
+  border: 0.5px solid var(--sp-gold-dim);
+  border-radius: 50%;
+  border-style: dashed;
+}
+.sigil-ring::after { inset: -28px; opacity: 0.5; }
+@keyframes sigilRotate {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+.sigil-inner, .sigil-inner-svg {
+  position: absolute; inset: 0;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 64px;
+  color: var(--sp-gold-bright);
+  text-shadow: 0 0 20px rgba(244, 212, 144, 0.8);
+  animation: sigilPulse 3s ease-in-out infinite;
+}
+.sigil-inner-svg {
+  width: 100%; height: 100%;
+  padding: 18px;
+  filter: drop-shadow(0 0 10px rgba(244, 212, 144, 0.7));
+}
+@keyframes sigilPulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.08); }
+}
+.entry-title {
+  font-family: 'IM Fell English SC', serif;
+  font-size: 56px;
+  letter-spacing: 12px;
+  color: var(--sp-gold);
+  margin-bottom: 16px;
+  text-shadow: 0 0 16px rgba(212, 176, 106, 0.6);
+}
+.entry-sub {
+  font-size: 22px;
+  color: var(--sp-text-dim);
+  font-style: italic;
+  line-height: 1.6;
+}
+
+/* ============ Solvi Character ============ */
+.solvi-character {
+  position: relative;
+  display: flex; align-items: flex-end; gap: 24px;
+  margin-bottom: 24px;
+  z-index: 2;
+}
+.solvi-character-top { margin-top: 40px; margin-bottom: 0; }
+
+/* Solvi 透明 PNG — 与深紫背景融合：紫色 drop-shadow + 边缘光 + 降亮度 */
+.solvi-img,
+.solvi-img-small {
+  display: block;
+  object-fit: contain;
+  object-position: center center;
+  /* 降低纯白亮度 + 边缘紫色发光（融入紫色背景）*/
+  filter:
+    brightness(0.94) saturate(1.05) contrast(1.02)
+    drop-shadow(0 0 12px rgba(168, 120, 232, 0.55))
+    drop-shadow(0 0 24px rgba(106, 58, 160, 0.45))
+    drop-shadow(0 8px 18px rgba(20, 8, 40, 0.65));
+  position: relative;
+  z-index: 1;
+}
+.solvi-img {
+  width: 250px; height: 285px;
+}
+.solvi-img-small {
+  width: 175px; height: 200px;
+}
+/* halo 底盘：底层紫色融合光晕 + 中层金光 + 底部地面光斑 */
+.solvi-character,
+.solvi-character-side {
+  position: relative;
+}
+.solvi-character::before,
+.solvi-character-side::before {
+  content: '';
+  position: absolute;
+  left: 50%; top: 50%;
+  width: 380px; height: 380px;  /* 加大光晕范围让她"沉入"背景 */
+  transform: translate(-50%, -52%);
+  background:
+    /* 中心金色高光（核心亮度）*/
+    radial-gradient(ellipse 38% 32% at 50% 48%, rgba(244, 212, 144, 0.45) 0%, rgba(244, 212, 144, 0.18) 35%, transparent 65%),
+    /* 中层紫色光晕（与背景融合的关键层）*/
+    radial-gradient(ellipse 65% 60% at 50% 52%, rgba(168, 120, 232, 0.38) 0%, rgba(106, 58, 160, 0.22) 40%, transparent 75%),
+    /* 外层深紫扩散（柔和过渡到背景）*/
+    radial-gradient(ellipse 90% 85% at 50% 55%, rgba(74, 40, 128, 0.32) 0%, rgba(42, 22, 72, 0.18) 50%, transparent 80%);
+  border-radius: 50%;
+  filter: blur(32px);
+  opacity: 0.95;
+  pointer-events: none;
+  z-index: 0;
+  animation: haloBreath 5s ease-in-out infinite;
+}
+.solvi-character-side::before {
+  width: 280px; height: 280px;
+}
+/* Solvi 底部地面光晕 — 让她"站立"在紫色光圈上而非悬浮 */
+.solvi-character::after,
+.solvi-character-side::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: -8px;
+  width: 220px; height: 36px;
+  transform: translateX(-50%);
+  background:
+    radial-gradient(ellipse 50% 100% at 50% 50%, rgba(168, 120, 232, 0.45) 0%, rgba(106, 58, 160, 0.25) 50%, transparent 80%);
+  filter: blur(14px);
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0.85;
+  animation: groundPulse 4.5s ease-in-out infinite;
+}
+.solvi-character-side::after {
+  width: 160px; height: 26px;
+  bottom: -6px;
+}
+@keyframes haloBreath {
+  0%, 100% { opacity: 0.75; transform: translate(-50%, -52%) scale(1); }
+  50% { opacity: 1; transform: translate(-50%, -52%) scale(1.06); }
+}
+@keyframes groundPulse {
+  0%, 100% { opacity: 0.65; transform: translateX(-50%) scale(1, 1); }
+  50% { opacity: 0.9; transform: translateX(-50%) scale(1.1, 1.15); }
+}
+
+/* Solvi 对话框：玻璃面板（去尖角 + 金色发光双层边） */
+.solvi-bubble {
+  position: relative;
+  max-width: 360px;
+  background: linear-gradient(160deg, rgba(42, 22, 72, 0.62) 0%, rgba(20, 10, 38, 0.78) 100%);
+  backdrop-filter: blur(12px) saturate(140%);
+  -webkit-backdrop-filter: blur(12px) saturate(140%);
+  color: var(--sp-text);
+  padding: 18px 24px;
+  border: 1px solid var(--sp-gold);
+  border-radius: 14px;
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 17px; font-style: italic;
+  line-height: 1.55;
+  box-shadow:
+    0 6px 20px rgba(0, 0, 0, 0.5),
+    0 0 28px rgba(244, 212, 144, 0.32),
+    0 0 14px rgba(244, 212, 144, 0.20),
+    inset 0 1px 0 rgba(244, 212, 144, 0.20);
+  margin-bottom: 36px;
+}
+.solvi-bubble::before {
+  content: '';
+  position: absolute;
+  inset: 4px;
+  border: 0.5px solid rgba(244, 212, 144, 0.22);
+  border-radius: 9px;
+  pointer-events: none;
+}
+.solvi-bubble em { color: var(--sp-gold-bright); font-style: italic; }
+
+/* ============ Choose Pact: Card Fan (深紫底 + 金色描边相框 + 内柔光) ============ */
+.card-fan {
+  position: relative;
+  width: 100%; height: 420px;
+  display: flex; align-items: center; justify-content: center;
+  margin: 0 0 18px;
+  z-index: 2;
+}
+.fan-card {
+  position: absolute;
+  left: 50%; top: 0;
+  width: 140px; height: 240px;
+  background: linear-gradient(165deg, #2a1648 0%, #1a0f2e 60%, #0e0820 100%);
+  border-radius: 8px;
+  border: 1px solid var(--sp-gold);
+  cursor: pointer;
+  transform-origin: bottom center;
+  transition: filter 0.35s ease, border-color 0.35s ease, opacity 0.3s ease;
+  box-shadow:
+    0 8px 24px rgba(0, 0, 0, 0.6),
+    0 0 24px rgba(244, 212, 144, 0.28),
+    0 0 10px rgba(244, 212, 144, 0.18),
+    inset 0 1px 0 rgba(244, 212, 144, 0.16),
+    inset 0 0 30px rgba(244, 212, 144, 0.08);
+  overflow: visible;
+}
+.fan-card::before {
+  content: '';
+  position: absolute;
+  inset: 4px;
+  border: 0.5px solid rgba(244, 212, 144, 0.30);
+  border-radius: 5px;
+  pointer-events: none;
+}
+.fan-card-inner {
+  position: relative;
+  width: 100%; height: 100%;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: flex-start;
+  padding: 22px 18px;
+  text-align: center;
+}
+.fan-card-sigil {
+  font-size: 44px;
+  color: var(--sp-gold-bright);
+  text-shadow: 0 0 12px rgba(244, 212, 144, 0.6);
+  line-height: 1;
+  margin-bottom: 12px;
+}
+.fan-card-name {
+  font-family: 'IM Fell English SC', serif;
+  font-size: 13px;
+  letter-spacing: 1px;
+  color: var(--sp-gold);
+  line-height: 1.2;
+  margin-bottom: 4px;
+}
+.fan-card-sub {
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic;
+  font-size: 11px;
+  color: var(--sp-text-dim);
+  line-height: 1.3;
+  padding: 0 4px;
+}
+
+/* ============ Large Pact Card (3 张深紫契约卡 — 金框相框风) ============ */
+.fan-card-large {
+  width: 270px !important;
+  height: 400px !important;
+  background: linear-gradient(165deg, #321a52 0%, #1f1138 55%, #110826 100%) !important;
+  border: 1.5px solid var(--sp-gold) !important;
+  border-radius: 12px !important;
+  box-shadow:
+    0 14px 36px rgba(0, 0, 0, 0.65),
+    0 0 36px rgba(244, 212, 144, 0.38),
+    0 0 18px rgba(244, 212, 144, 0.22),
+    inset 0 1px 0 rgba(244, 212, 144, 0.22),
+    inset 0 0 42px rgba(244, 212, 144, 0.10) !important;
+  color: var(--sp-text);
+  transition: filter 0.35s ease, border-color 0.35s ease, box-shadow 0.35s ease !important;
+}
+.fan-card-large::before {
+  content: '';
+  position: absolute;
+  inset: 6px;
+  border: 1px solid rgba(244, 212, 144, 0.45);
+  border-radius: 6px;
+  pointer-events: none;
+  display: block;
+  box-shadow: inset 0 0 18px rgba(244, 212, 144, 0.12);
+}
+.fan-card-large::after {
+  content: '';
+  position: absolute;
+  inset: 11px;
+  border: 0.5px solid rgba(244, 212, 144, 0.18);
+  border-radius: 4px;
+  pointer-events: none;
+  display: block;
+}
+.fan-card-large .fan-card-inner {
+  padding: 26px 22px 22px;
+}
+.fan-card-large .fan-card-sigil-wrap {
+  width: 64px; height: 64px;
+  color: var(--accent, var(--sp-gold-bright));
+  filter:
+    drop-shadow(0 0 8px rgba(244, 212, 144, 0.55))
+    drop-shadow(0 0 18px color-mix(in srgb, var(--accent, #f4d490) 45%, transparent));
+  margin: 4px 0 14px;
+  display: flex; align-items: center; justify-content: center;
+}
+.fan-card-large .fan-card-sigil-wrap svg {
+  width: 100%; height: 100%;
+}
+.fan-card-large .fan-card-sigil-wrap > span.fan-card-sigil {
+  font-size: 44px;
+}
+.fan-card-large .fan-card-name {
+  font-family: 'IM Fell English SC', serif;
+  font-size: 19px;
+  letter-spacing: 2px;
+  color: var(--sp-gold-bright);
+  text-shadow: 0 0 10px rgba(244, 212, 144, 0.55);
+  margin-bottom: 6px;
+  line-height: 1.15;
+}
+.fan-card-large .fan-card-tagline {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 14.5px;
+  font-style: italic;
+  color: var(--sp-moonlight);
+  letter-spacing: 0.4px;
+  margin-bottom: 0;
+  text-shadow: 0 0 6px rgba(200, 184, 232, 0.30);
+}
+.fan-card-divider {
+  width: 56px;
+  height: 1px;
+  background: var(--accent, var(--sp-gold));
+  opacity: 0.55;
+  margin: 14px auto 12px;
+  box-shadow: 0 0 6px color-mix(in srgb, var(--accent, #d4b06a) 50%, transparent);
+}
+.fan-card-bestfor-label {
+  font-family: 'IM Fell English SC', serif;
+  font-size: 10px;
+  letter-spacing: 3px;
+  color: var(--sp-gold-bright);
+  opacity: 0.75;
+  text-transform: uppercase;
+  margin-bottom: 6px;
+}
+.fan-card-bestfor {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 13.5px;
+  line-height: 1.45;
+  color: var(--sp-text);
+  padding: 0 8px;
+  margin-bottom: 12px;
+}
+.fan-card-oath {
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic;
+  font-size: 12px;
+  line-height: 1.5;
+  color: rgba(232, 220, 200, 0.65);
+  padding: 0 10px;
+  margin-top: auto;
+  border-top: 0.5px solid rgba(244, 212, 144, 0.18);
+  padding-top: 10px;
+}
+.fan-card:hover {
+  filter:
+    drop-shadow(0 0 18px rgba(244, 212, 144, 0.85))
+    drop-shadow(0 0 32px rgba(212, 176, 106, 0.55));
+  border-color: var(--sp-gold-bright) !important;
+  z-index: 999 !important;
+}
+.fan-card.flying {
+  animation: cardFly 1s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+  z-index: 9999 !important;
+}
+@keyframes cardFly {
+  0% { transform: var(--base-transform); }
+  40% {
+    transform: translate(-50%, -50%) translateY(-220px) scale(1.35);
+    opacity: 1;
+    left: 50%; top: 50%;
+  }
+  100% {
+    transform: translate(-50%, -50%) translateY(-260px) scale(1.55);
+    opacity: 0;
+    filter: drop-shadow(0 0 40px var(--sp-gold-bright));
+    left: 50%; top: 50%;
+  }
+}
+/* 选中卡时让其它卡淡出更柔 */
+.fan-card.fading {
+  animation: cardFade 0.6s ease forwards;
+}
+@keyframes cardFade {
+  0% { opacity: 1; }
+  100% { opacity: 0.05; transform: var(--base-transform) scale(0.96); }
+}
+/* 整个 view 在跳转前的 fade-out */
+.view.view-leaving {
+  animation: viewLeave 0.45s ease forwards;
+  pointer-events: none;
+}
+@keyframes viewLeave {
+  0%   { opacity: 1; filter: blur(0); }
+  100% { opacity: 0; filter: blur(4px); }
+}
+.view.view-entering {
+  animation: viewEnter 0.55s ease forwards;
+}
+@keyframes viewEnter {
+  0%   { opacity: 0; filter: blur(6px); transform: scale(0.98); }
+  60%  { opacity: 1; }
+  100% { opacity: 1; filter: blur(0); transform: scale(1); }
+}
+
+.hint-text {
+  position: relative;
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic;
+  font-size: 15px;
+  color: var(--sp-gold-bright);
+  text-shadow: 0 0 12px rgba(244, 212, 144, 0.45);
+  margin-top: 8px;
+  z-index: 2;
+  animation: hintPulse 2.5s ease-in-out infinite;
+}
+@keyframes hintPulse {
+  0%, 100% { opacity: 0.5; }
+  50% { opacity: 1; }
+}
+
+/* ============ Hint text 装饰线（点 + 短金线 包裹）============ */
+.hint-deco {
+  color: var(--sp-gold-bright);
+  font-size: 16px;
+  opacity: 0.7;
+  margin: 0 6px;
+}
+.hint-deco-line {
+  display: inline-block;
+  width: 28px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--sp-gold), transparent);
+  vertical-align: middle;
+  margin: 0 6px;
+  opacity: 0.6;
+}
+
+/* ============ Choose 视图：顶部居中月相三联装饰 ============ */
+.celestial-trio {
+  position: absolute;
+  top: 28px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 280px;
+  height: auto;
+  color: var(--sp-gold-bright);
+  opacity: 0.85;
+  filter: drop-shadow(0 0 6px rgba(244, 212, 144, 0.4));
+  z-index: 2;
+  animation: celestialFloat 6s ease-in-out infinite;
+}
+@keyframes celestialFloat {
+  0%, 100% { transform: translateX(-50%) translateY(0); opacity: 0.7; }
+  50% { transform: translateX(-50%) translateY(-4px); opacity: 1; }
+}
+
+/* ============ Choose 视图：占星符号 ============ */
+.occult-mark {
+  position: absolute;
+  width: 56px;
+  height: 56px;
+  color: var(--sp-moonlight);
+  opacity: 0.55;
+  filter: drop-shadow(0 0 4px rgba(200, 184, 232, 0.3));
+  z-index: 1;
+  animation: occultDrift 11s ease-in-out infinite;
+}
+.mark-left {
+  top: 36%;
+  left: 5%;
+}
+.mark-right {
+  top: 38%;
+  right: 5%;
+  animation-delay: -5s;
+}
+@keyframes occultDrift {
+  0%, 100% { transform: translateY(0) rotate(0deg); opacity: 0.45; }
+  50% { transform: translateY(-12px) rotate(8deg); opacity: 0.7; }
+}
+
+/* ============ Choose 视图：流星 ============ */
+.meteor {
+  position: absolute;
+  width: 2px;
+  height: 2px;
+  background: var(--sp-gold-bright);
+  border-radius: 50%;
+  box-shadow: 0 0 8px rgba(244, 212, 144, 0.9);
+  z-index: 1;
+  opacity: 0;
+}
+.meteor::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  right: 100%;
+  width: 100px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(244, 212, 144, 0.85));
+  transform: translateY(-50%);
+}
+.meteor-1 { top: 12%; left: 88%; animation: meteorFall 7s ease-out 2s infinite; }
+.meteor-2 { top: 22%; left: 78%; animation: meteorFall 9s ease-out 5s infinite; }
+.meteor-3 { top: 8%; left: 60%; animation: meteorFall 11s ease-out 8s infinite; }
+@keyframes meteorFall {
+  0% { transform: translate(0, 0); opacity: 0; }
+  10% { opacity: 1; }
+  60% { opacity: 1; }
+  100% { transform: translate(-360px, 280px); opacity: 0; }
+}
+
+/* ============ Choose 视图：Solvi 缩小（耳朵不被截）============ */
+#view-choose .solvi-img-choose {
+  width: 110px;
+  height: 126px;
+}
+#view-choose .solvi-character-top {
+  margin-top: 100px;     /* 整体下移，避开顶部月相 */
+  margin-bottom: 30px;
+  gap: 18px;             /* Solvi 和 bubble 不要贴太近 */
+}
+#view-choose .solvi-character::before {
+  width: 190px;
+  height: 190px;
+}
+/* choose 视图 bubble 紧凑一点 */
+#view-choose .solvi-bubble-mystic {
+  max-width: 340px;
+  padding: 18px 22px 16px;
+}
+#view-choose .bubble-line { font-size: 15px; }
+
+/* ============ Solvi 占卜师对话框（mystic 版）============ */
+.solvi-bubble-mystic {
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(106, 58, 160, 0.42) 0%, transparent 70%),
+    linear-gradient(165deg, rgba(48, 24, 80, 0.78) 0%, rgba(20, 10, 38, 0.88) 100%);
+  border: 1px solid transparent;
+  border-image: linear-gradient(160deg,
+    rgba(244, 212, 144, 0.85) 0%,
+    rgba(168, 120, 232, 0.65) 35%,
+    rgba(244, 212, 144, 0.40) 65%,
+    rgba(168, 120, 232, 0.75) 100%) 1;
+  border-radius: 14px;
+  padding: 22px 28px 20px;
+  max-width: 380px;
+  position: relative;
+  box-shadow:
+    0 8px 28px rgba(0, 0, 0, 0.55),
+    0 0 32px rgba(244, 212, 144, 0.22),
+    0 0 18px rgba(168, 120, 232, 0.28),
+    inset 0 0 24px rgba(168, 120, 232, 0.10);
+  text-align: center;
+  font-family: 'Cormorant Garamond', serif;
+}
+/* 覆盖原 .solvi-bubble::before — 更亮的内层细金线 */
+.solvi-bubble-mystic::before {
+  border: 0.5px solid rgba(244, 212, 144, 0.45);
+  inset: 5px;
+}
+
+.bubble-eyebrow {
+  display: block;
+  font-family: 'IM Fell English SC', 'Cormorant Garamond', serif;
+  font-size: 10.5px;
+  letter-spacing: 3.5px;
+  text-transform: uppercase;
+  color: var(--sp-gold-bright);
+  opacity: 0.85;
+  margin-bottom: 10px;
+  text-shadow: 0 0 8px rgba(244, 212, 144, 0.45);
+}
+.bubble-line {
+  font-size: 16.5px;
+  line-height: 1.55;
+  color: var(--sp-text);
+  font-style: italic;
+  margin: 0;
+}
+.bubble-line-em {
+  margin-top: 6px;
+  font-weight: 500;
+  color: var(--sp-gold-bright);
+  text-shadow: 0 0 6px rgba(244, 212, 144, 0.25);
+}
+.bubble-corner {
+  position: absolute;
+  color: var(--sp-gold-bright);
+  font-size: 11px;
+  opacity: 0.85;
+  text-shadow: 0 0 6px rgba(244, 212, 144, 0.6);
+  animation: cornerTwinkle 3.5s ease-in-out infinite;
+}
+.bubble-corner-tl { top: 4px; left: 8px; }
+.bubble-corner-tr { top: 4px; right: 8px; animation-delay: -1s; }
+.bubble-corner-bl { bottom: 4px; left: 8px; animation-delay: -2s; }
+.bubble-corner-br { bottom: 4px; right: 8px; animation-delay: -1.5s; }
+@keyframes cornerTwinkle {
+  0%, 100% { opacity: 0.45; transform: scale(1); }
+  50% { opacity: 1; transform: scale(1.25); }
+}
+
+/* ============ Naming Ritual ============ */
+.naming-layout {
+  position: relative; z-index: 2;
+  display: flex; align-items: center; justify-content: center; gap: 40px;
+  width: 100%; max-width: 1100px;
+  margin: 0 auto;
+  padding: 20px;
+  animation: entryFadeIn 0.8s ease;
+}
+.solvi-character-side {
+  display: flex; flex-direction: column; align-items: center;
+  flex-shrink: 0;
+}
+.solvi-character-side .solvi-img-small {
+  width: 240px; height: 200px;
+  margin-bottom: -20px;
+}
+.solvi-bubble.solvi-bubble-side {
+  max-width: 280px;
+  margin-bottom: 0;
+}
+/* side bubble 共用主玻璃面板样式，无需重置 ::before */
+
+.naming-scroll {
+  width: 520px;
+  background: linear-gradient(180deg, var(--parch-1) 0%, var(--parch-2) 100%);
+  border: 1.5px solid var(--parch-3);
+  border-radius: 6px;
+  padding: 36px 44px 32px;
+  color: var(--parch-ink);
+  font-family: 'Cormorant Garamond', serif;
+  box-shadow:
+    0 18px 50px rgba(0,0,0,0.55),
+    inset 0 0 80px rgba(180, 140, 80, 0.18);
+  position: relative;
+  overflow: hidden;
+}
+.naming-scroll::before, .naming-scroll::after {
+  content: '';
+  position: absolute;
+  left: 0; right: 0; height: 20px;
+  background: linear-gradient(180deg, rgba(120,90,40,0.25), transparent);
+  pointer-events: none;
+}
+.naming-scroll::after { top: auto; bottom: 0; transform: scaleY(-1); }
+
+.scroll-header { text-align: center; margin-bottom: 28px; }
+.scroll-sigil {
+  font-size: 40px;
+  color: var(--sp-crimson);
+  display: block;
+  margin-bottom: 6px;
+  text-shadow: 0 0 4px rgba(138, 48, 48, 0.3);
+}
+.scroll-eyebrow {
+  font-family: 'IM Fell English SC', serif;
+  font-size: 11px;
+  letter-spacing: 3px;
+  color: rgba(42, 31, 10, 0.6);
+  margin-bottom: 4px;
+}
+.scroll-title {
+  font-family: 'IM Fell English SC', serif;
+  font-size: 32px;
+  letter-spacing: 2px;
+  color: var(--parch-ink);
+  margin-bottom: 12px;
+}
+.scroll-oath {
+  font-style: italic;
+  font-size: 16px;
+  line-height: 1.55;
+  color: rgba(42, 31, 10, 0.78);
+  padding: 0 20px;
+  border-top: 0.5px solid rgba(42, 31, 10, 0.25);
+  border-bottom: 0.5px solid rgba(42, 31, 10, 0.25);
+  padding-top: 10px; padding-bottom: 10px;
+}
+
+.scroll-fields {
+  display: flex; align-items: flex-end; gap: 16px;
+  margin: 24px 0 14px;
+}
+
+/* ============ Signature Pad (Hand-gesture 签名) ============ */
+.scroll-signature {
+  margin: 0 0 18px;
+  text-align: center;
+}
+.signature-label {
+  font-family: 'IM Fell English SC', serif;
+  font-size: 10px;
+  letter-spacing: 2.5px;
+  color: rgba(42, 31, 10, 0.55);
+  margin-bottom: 6px;
+}
+.signature-wrap {
+  position: relative;
+  width: 100%;
+  height: 84px;
+  background: rgba(42, 31, 10, 0.04);
+  border: 0.5px dashed rgba(42, 31, 10, 0.28);
+  border-radius: 4px;
+  overflow: hidden;
+  transition: border-color 0.3s, background 0.3s;
+}
+.signature-wrap.has-stroke {
+  background: rgba(184, 80, 112, 0.06);
+  border-color: rgba(184, 80, 112, 0.45);
+  border-style: solid;
+}
+#signature-canvas {
+  display: block;
+  width: 100%; height: 100%;
+  touch-action: none;
+  cursor: crosshair;
+}
+.signature-baseline {
+  position: absolute;
+  left: 14%; right: 14%; bottom: 18px;
+  border-bottom: 0.5px solid rgba(42, 31, 10, 0.3);
+  pointer-events: none;
+}
+.signature-baseline::before, .signature-baseline::after {
+  content: '×';
+  position: absolute; bottom: -8px;
+  font-size: 11px;
+  color: rgba(42, 31, 10, 0.4);
+}
+.signature-baseline::before { left: -10px; }
+.signature-baseline::after { right: -10px; }
+.signature-clear {
+  position: absolute;
+  top: 6px; right: 8px;
+  background: transparent;
+  border: none;
+  color: rgba(42, 31, 10, 0.5);
+  font-size: 14px;
+  cursor: pointer;
+  padding: 2px 6px;
+  font-family: inherit;
+}
+.signature-clear:hover { color: var(--sp-crimson); }
+.signature-hint {
+  font-size: 11px;
+  font-style: italic;
+  color: rgba(42, 31, 10, 0.55);
+  letter-spacing: 0.4px;
+  margin-top: 6px;
+  transition: color 0.2s;
+}
+.signature-hint.ready { color: var(--sp-crimson); font-weight: 500; }
+.scroll-field { flex: 1; }
+.scroll-field label {
+  display: block;
+  font-family: 'IM Fell English SC', serif;
+  font-size: 10px;
+  letter-spacing: 2px;
+  color: rgba(42, 31, 10, 0.6);
+  margin-bottom: 6px;
+  text-align: center;
+}
+.scroll-field input {
+  width: 100%;
+  background: transparent;
+  border: none;
+  border-bottom: 1.5px solid rgba(42, 31, 10, 0.4);
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic;
+  font-size: 22px;
+  color: var(--parch-ink);
+  padding: 6px 4px 8px;
+  text-align: center;
+  outline: none;
+  transition: border-color 0.2s;
+}
+.scroll-field input:focus { border-bottom-color: var(--sp-crimson); }
+.scroll-field input::placeholder { color: rgba(42, 31, 10, 0.32); font-style: italic; }
+.scroll-ampersand {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 36px; font-style: italic;
+  color: var(--sp-crimson);
+  padding-bottom: 4px;
+}
+
+/* ============ Buttons (shared) ============ */
+.primary-btn {
+  background: linear-gradient(135deg, var(--sp-crimson) 0%, var(--sp-crimson-bright) 100%);
+  color: #f8eede;
+  border: 1px solid var(--sp-gold-dim);
+  padding: 12px 28px;
+  border-radius: 10px;
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 17px; font-weight: 600;
+  letter-spacing: 0.4px;
+  cursor: pointer;
+  box-shadow: 0 6px 18px rgba(138, 48, 48, 0.4), inset 0 1px 0 rgba(255,255,255,0.1);
+  transition: transform 0.15s, box-shadow 0.2s;
+  display: block;
+  margin: 0 auto;
+}
+.primary-btn:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow: 0 8px 24px rgba(138, 48, 48, 0.55);
+}
+.primary-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+.secondary-btn, .ghost-btn {
+  background: transparent;
+  color: var(--sp-gold);
+  border: 1px solid var(--sp-gold-dim);
+  padding: 10px 20px;
+  border-radius: 10px;
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 15px;
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s;
+}
+.ghost-btn:hover, .secondary-btn:hover { background: rgba(212, 176, 106, 0.12); color: var(--sp-gold-bright); }
+
+/* ============ Sealing Stage ============ */
+.sealing-stage {
+  position: relative; z-index: 2;
+  display: flex; flex-direction: column; align-items: center;
+  gap: 40px;
+  animation: entryFadeIn 0.6s ease;
+}
+/* ============ 魔法阵 Magic Circle (结契特效) ============ */
+.magic-circle {
+  position: relative;
+  width: 460px;
+  height: 460px;
+  color: var(--sp-gold-bright);
+  display: flex; align-items: center; justify-content: center;
+  filter: drop-shadow(0 0 24px rgba(244, 212, 144, 0.55))
+          drop-shadow(0 0 48px rgba(168, 120, 232, 0.45));
+  animation: mcAwaken 0.9s cubic-bezier(0.34, 1.56, 0.64, 1) both,
+             mcPulse 3s ease-in-out 0.9s infinite;
+}
+@keyframes mcAwaken {
+  0%   { opacity: 0; transform: scale(0.2) rotate(-30deg); }
+  60%  { opacity: 1; transform: scale(1.08) rotate(4deg); }
+  100% { opacity: 1; transform: scale(1) rotate(0deg); }
+}
+@keyframes mcPulse {
+  0%, 100% { filter: drop-shadow(0 0 24px rgba(244, 212, 144, 0.55)) drop-shadow(0 0 48px rgba(168, 120, 232, 0.45)); }
+  50% { filter: drop-shadow(0 0 38px rgba(244, 212, 144, 0.80)) drop-shadow(0 0 72px rgba(168, 120, 232, 0.65)); }
+}
+
+/* 中心爆发光 */
+.mc-burst {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(circle, rgba(244, 212, 144, 0.45) 0%, rgba(244, 212, 144, 0.15) 20%, transparent 50%),
+    radial-gradient(circle, rgba(168, 120, 232, 0.30) 10%, transparent 65%);
+  filter: blur(8px);
+  border-radius: 50%;
+  animation: burstBreath 3s ease-in-out infinite;
+}
+@keyframes burstBreath {
+  0%, 100% { opacity: 0.7; transform: scale(0.92); }
+  50% { opacity: 1; transform: scale(1.05); }
+}
+
+/* 中央大爪印 — Solvi 从天而降盖印（红蜡色，比所有 ring 高一层）*/
+.mc-center-paw {
+  position: absolute;
+  left: 50%; top: 50%;
+  width: 100px; height: 100px;
+  transform: translate(-50%, -50%);
+  color: var(--sp-wax);
+  opacity: 0;
+  z-index: 6;
+  filter:
+    drop-shadow(0 0 18px rgba(232, 88, 112, 0.85))
+    drop-shadow(0 0 36px rgba(184, 64, 88, 0.65))
+    drop-shadow(0 6px 12px rgba(0, 0, 0, 0.55));
+  animation: centerPawStamp 1.4s cubic-bezier(0.34, 1.56, 0.64, 1) 0.5s forwards,
+             centerPawBreath 3s ease-in-out 1.9s infinite;
+}
+@keyframes centerPawStamp {
+  0%   { opacity: 0; transform: translate(-50%, -260%) scale(2.8) rotate(-15deg); }
+  60%  { opacity: 1; transform: translate(-50%, -45%) scale(0.85) rotate(0deg); }
+  75%  { transform: translate(-50%, -52%) scale(1.08) rotate(0deg); }
+  100% { opacity: 1; transform: translate(-50%, -50%) scale(1) rotate(0deg); }
+}
+@keyframes centerPawBreath {
+  0%, 100% { filter: drop-shadow(0 0 18px rgba(232, 88, 112, 0.85)) drop-shadow(0 0 36px rgba(184, 64, 88, 0.65)) drop-shadow(0 6px 12px rgba(0, 0, 0, 0.55)); }
+  50%      { filter: drop-shadow(0 0 28px rgba(232, 88, 112, 1)) drop-shadow(0 0 56px rgba(184, 64, 88, 0.85)) drop-shadow(0 6px 12px rgba(0, 0, 0, 0.55)); }
+}
+
+/* 通用 SVG 圆环层 */
+.mc-ring {
+  position: absolute;
+  inset: 0;
+  width: 100%; height: 100%;
+  pointer-events: none;
+}
+.mc-ring-1 { animation: mcSpin 14s linear infinite; }              /* 外圈顺时针慢 */
+.mc-ring-2 { animation: mcSpinReverse 10s linear infinite; color: var(--sp-moonlight); }
+.mc-ring-3 { animation: mcSpin 8s linear infinite; color: var(--sp-rose-gold-bright); }
+.mc-ring-4 { animation: mcSpinReverse 6s linear infinite; }
+.mc-ring-5 { animation: mcInnerBreath 2.4s ease-in-out infinite; } /* 最内不旋转，呼吸 */
+@keyframes mcSpin {
+  from { transform: rotate(0deg); }
+  to   { transform: rotate(360deg); }
+}
+@keyframes mcSpinReverse {
+  from { transform: rotate(0deg); }
+  to   { transform: rotate(-360deg); }
+}
+@keyframes mcInnerBreath {
+  0%, 100% { transform: scale(0.96); opacity: 0.88; }
+  50% { transform: scale(1.06); opacity: 1; }
+}
+
+/* 4 个角落 paw 印（飘在魔法阵外角，作为见证） */
+.mc-paw {
+  position: absolute;
+  width: 30px; height: 30px;
+  color: var(--sp-rose-gold);
+  opacity: 0;
+  filter: drop-shadow(0 2px 6px rgba(184, 88, 112, 0.55));
+  animation: pawStamp 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+}
+.mc-paw-tl { top: -8px;  left: -8px;  animation-delay: 0.4s; transform: rotate(-30deg); }
+.mc-paw-tr { top: -8px;  right: -8px; animation-delay: 0.55s; transform: rotate(30deg); }
+.mc-paw-bl { bottom: -8px; left: -8px;  animation-delay: 0.7s; transform: rotate(210deg); }
+.mc-paw-br { bottom: -8px; right: -8px; animation-delay: 0.85s; transform: rotate(150deg); }
+@keyframes pawStamp {
+  0%   { opacity: 0; transform: var(--rot, rotate(0deg)) scale(2.5); }
+  60%  { opacity: 1; transform: var(--rot, rotate(0deg)) scale(0.85); }
+  100% { opacity: 0.95; transform: var(--rot, rotate(0deg)) scale(1); }
+}
+/* paw 单独旋转 — 通过分别给每个变体 keyframes 而非用 var */
+.mc-paw-tl { animation-name: pawStampTL; }
+.mc-paw-tr { animation-name: pawStampTR; }
+.mc-paw-bl { animation-name: pawStampBL; }
+.mc-paw-br { animation-name: pawStampBR; }
+@keyframes pawStampTL {
+  0%   { opacity: 0; transform: rotate(-30deg) scale(2.5); }
+  60%  { opacity: 1; transform: rotate(-30deg) scale(0.85); }
+  100% { opacity: 0.95; transform: rotate(-30deg) scale(1); }
+}
+@keyframes pawStampTR {
+  0%   { opacity: 0; transform: rotate(30deg) scale(2.5); }
+  60%  { opacity: 1; transform: rotate(30deg) scale(0.85); }
+  100% { opacity: 0.95; transform: rotate(30deg) scale(1); }
+}
+@keyframes pawStampBL {
+  0%   { opacity: 0; transform: rotate(210deg) scale(2.5); }
+  60%  { opacity: 1; transform: rotate(210deg) scale(0.85); }
+  100% { opacity: 0.95; transform: rotate(210deg) scale(1); }
+}
+@keyframes pawStampBR {
+  0%   { opacity: 0; transform: rotate(150deg) scale(2.5); }
+  60%  { opacity: 1; transform: rotate(150deg) scale(0.85); }
+  100% { opacity: 0.95; transform: rotate(150deg) scale(1); }
+}
+
+/* 全屏 flash（魔法阵爆发瞬间金紫光闪烁） */
+.sealing-flash {
+  position: absolute; inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 50% 50%, rgba(244, 212, 144, 0.7) 0%, transparent 35%),
+    radial-gradient(circle at 50% 50%, rgba(168, 120, 232, 0.5) 0%, transparent 65%);
+  opacity: 0;
+  animation: flashOnce 1.1s ease-out 0.3s;
+}
+@keyframes flashOnce {
+  0%   { opacity: 0; transform: scale(0.6); }
+  20%  { opacity: 1; transform: scale(1); }
+  100% { opacity: 0; transform: scale(2.5); }
+}
+
+/* 结契文字（魔法阵下方）*/
+.sealing-caption {
+  font-family: 'Cormorant Garamond', serif;
+  text-align: center;
+  margin-top: 28px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  animation: captionFade 0.8s ease 1.4s both;
+}
+.caption-eyebrow {
+  font-family: 'IM Fell English SC', serif;
+  font-size: 11px;
+  letter-spacing: 4px;
+  color: var(--sp-gold-bright);
+  text-transform: uppercase;
+  opacity: 0.85;
+  text-shadow: 0 0 10px rgba(244, 212, 144, 0.55);
+  margin-bottom: 6px;
+}
+.caption-name {
+  font-size: 26px;
+  font-style: italic;
+  color: var(--sp-gold-bright);
+  text-shadow: 0 0 14px rgba(244, 212, 144, 0.5);
+  letter-spacing: 1px;
+  line-height: 1.15;
+}
+.caption-amp {
+  font-size: 18px;
+  color: var(--sp-rose-gold-bright);
+  font-style: italic;
+  opacity: 0.85;
+  margin: -2px 0;
+}
+.caption-line {
+  font-size: 13px;
+  font-style: italic;
+  letter-spacing: 1.5px;
+  color: var(--sp-text-dim);
+  margin-top: 10px;
+}
+.caption-sigil {
+  display: inline-block;
+  font-size: 16px;
+  color: var(--sp-gold-bright);
+  text-shadow: 0 0 8px rgba(244, 212, 144, 0.7);
+  margin-left: 4px;
+}
+@keyframes captionFade {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ============ Pact Document (契约书) ============ */
+#view-pact { overflow-y: auto; }
+#view-pact.active { display: flex; }
+
+.pact-document {
+  position: relative; z-index: 2;
+  width: 100%; max-width: 540px;
+  margin: 20px auto;
+  background: linear-gradient(180deg, var(--parch-1) 0%, var(--parch-2) 100%);
+  color: var(--parch-ink);
+  font-family: 'Cormorant Garamond', serif;
+  border: 1.5px solid var(--parch-3);
+  border-radius: 4px;
+  padding: 40px 48px 32px;
+  box-shadow:
+    0 24px 60px rgba(0,0,0,0.6),
+    inset 0 0 100px rgba(180, 140, 80, 0.2);
+  animation: docSlideIn 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+  overflow: hidden;
+}
+@keyframes docSlideIn {
+  from { opacity: 0; transform: translateY(20px) rotate(-1deg); }
+  to { opacity: 1; transform: translateY(0) rotate(0); }
+}
+.pact-document::before, .pact-document::after {
+  content: '';
+  position: absolute;
+  left: 0; right: 0; height: 16px;
+  background: linear-gradient(180deg, rgba(120,90,40,0.22), transparent);
+  pointer-events: none;
+}
+.pact-document::after { top: auto; bottom: 0; transform: scaleY(-1); }
+
+.pact-doc-header { text-align: center; margin-bottom: 24px; }
+.pact-doc-sigil {
+  display: block;
+  font-size: 44px;
+  color: var(--sp-crimson);
+  margin-bottom: 4px;
+}
+.pact-doc-eyebrow {
+  font-family: 'IM Fell English SC', serif;
+  font-size: 10px;
+  letter-spacing: 4px;
+  color: rgba(42, 31, 10, 0.55);
+  margin-bottom: 10px;
+}
+.pact-doc-title {
+  font-family: 'IM Fell English SC', serif;
+  font-size: 30px;
+  letter-spacing: 2.5px;
+  color: var(--parch-ink);
+  margin-bottom: 4px;
+}
+.pact-doc-subtitle {
+  font-style: italic;
+  font-size: 16px;
+  color: rgba(42, 31, 10, 0.65);
+}
+
+.pact-doc-names {
+  display: flex; align-items: center; justify-content: center;
+  gap: 18px;
+  padding: 18px 0;
+  border-top: 0.5px solid rgba(42, 31, 10, 0.25);
+  border-bottom: 0.5px solid rgba(42, 31, 10, 0.25);
+  margin-bottom: 18px;
+}
+.pact-doc-name {
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic;
+  font-size: 24px;
+  color: var(--parch-ink);
+  letter-spacing: 0.5px;
+}
+.pact-doc-amp {
+  font-size: 28px; font-style: italic;
+  color: var(--sp-crimson);
+}
+
+.pact-doc-body {
+  font-size: 17px;
+  line-height: 1.7;
+  color: rgba(42, 31, 10, 0.88);
+  margin-bottom: 24px;
+  text-align: justify;
+}
+
+.pact-doc-crystal {
+  background: rgba(42, 31, 10, 0.06);
+  border: 0.5px solid rgba(42, 31, 10, 0.18);
+  border-radius: 6px;
+  padding: 14px 16px;
+  margin-bottom: 22px;
+}
+.crystal-label {
+  display: flex; justify-content: space-between; align-items: center;
+  font-family: 'IM Fell English SC', serif;
+  font-size: 11px;
+  letter-spacing: 1.5px;
+  color: rgba(42, 31, 10, 0.7);
+  margin-bottom: 8px;
+}
+.crystal-bar {
+  position: relative;
+  height: 8px;
+  background: rgba(42, 31, 10, 0.15);
+  border-radius: 4px;
+  overflow: hidden;
+}
+.crystal-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--sp-crimson) 0%, var(--sp-wax) 50%, #c44848 100%);
+  border-radius: 4px;
+  box-shadow: 0 0 8px rgba(150, 35, 35, 0.5);
+  transition: width 0.6s ease;
+}
+.crystal-shimmer {
+  position: absolute; inset: 0;
+  background: linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.4) 50%, transparent 100%);
+  background-size: 200% 100%;
+  animation: shimmer 3s linear infinite;
+  pointer-events: none;
+}
+@keyframes shimmer {
+  from { background-position: 200% 0; }
+  to { background-position: -200% 0; }
+}
+.crystal-hint {
+  font-size: 12px;
+  font-style: italic;
+  color: rgba(42, 31, 10, 0.55);
+  margin-top: 8px;
+}
+
+.pact-doc-footer {
+  position: relative;
+  display: flex; align-items: center;
+  justify-content: space-between;
+  margin-top: 18px;
+  padding-top: 12px;
+}
+.pact-doc-paw {
+  width: 64px; height: 64px;
+  display: flex; align-items: center; justify-content: center;
+  color: var(--sp-wax);
+  filter: drop-shadow(0 3px 8px rgba(200, 120, 144, 0.5));
+  transform: rotate(-8deg);
+}
+.pact-doc-paw svg { width: 100%; height: 100%; }
+.pact-doc-witness {
+  text-align: center;
+}
+.pact-doc-witness p {
+  font-size: 12px;
+  font-style: italic;
+  color: rgba(42, 31, 10, 0.55);
+  letter-spacing: 1px;
+}
+.witness-name {
+  font-family: 'IM Fell English SC', serif;
+  font-size: 16px !important;
+  letter-spacing: 2px !important;
+  color: var(--parch-ink) !important;
+  font-style: normal !important;
+}
+.pact-doc-date {
+  font-size: 12px;
+  font-style: italic;
+  color: rgba(42, 31, 10, 0.55);
+  text-align: right;
+}
+
+.pact-actions {
+  position: relative; z-index: 2;
+  display: flex; gap: 12px;
+  margin: 0 0 30px;
+}
+.pact-actions .primary-btn { margin: 0; }
+
+/* ============ Corner Pact Card (Study View 角落) ============ */
+.corner-pact {
+  position: fixed;
+  bottom: 28px;
+  right: 28px;
+  width: 280px;
+  background: linear-gradient(180deg, #1a0a28 0%, #2a1448 100%);
+  border: 1px solid var(--sp-gold-dim);
+  border-radius: 14px;
+  padding: 16px 18px;
+  color: var(--sp-text);
+  font-family: 'Cormorant Garamond', serif;
+  box-shadow: 0 14px 36px rgba(0,0,0,0.4);
+  z-index: 100;
+  animation: cornerSlideIn 0.6s ease;
+}
+@keyframes cornerSlideIn {
+  from { opacity: 0; transform: translateX(20px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+.corner-pact-header {
+  display: flex; align-items: center; gap: 8px;
+  padding-bottom: 10px;
+  border-bottom: 0.5px solid var(--sp-gold-dim);
+  margin-bottom: 12px;
+}
+.corner-sigil {
+  font-size: 18px;
+  color: var(--sp-gold-bright);
+  text-shadow: 0 0 6px rgba(244, 212, 144, 0.5);
+}
+.corner-title {
+  font-family: 'IM Fell English SC', serif;
+  font-size: 13px;
+  letter-spacing: 1.5px;
+  color: var(--sp-gold);
+  flex: 1;
+}
+.corner-pact-orbs {
+  display: flex; align-items: center; gap: 10px;
+  margin-bottom: 14px;
+}
+.corner-orb {
+  flex: 1;
+  text-align: center;
+  padding: 10px 6px;
+  background: radial-gradient(circle, rgba(138, 74, 190, 0.25) 0%, transparent 70%);
+  border-radius: 50%;
+  position: relative;
+}
+.corner-orb::before {
+  content: '';
+  position: absolute; inset: 0;
+  border-radius: 50%;
+  background: radial-gradient(circle at 40% 35%, rgba(244, 212, 144, 0.2) 0%, rgba(138, 74, 190, 0.4) 50%, transparent 80%);
+  animation: orbBreath 3.5s ease-in-out infinite;
+  z-index: -1;
+}
+.corner-orb-other::before { animation-delay: 1.75s; }
+.corner-orb-name {
+  display: block;
+  font-family: 'IM Fell English SC', serif;
+  font-size: 12px;
+  letter-spacing: 1px;
+  color: var(--sp-gold-bright);
+}
+.corner-orb-meta {
+  display: block;
+  font-size: 11px; font-style: italic;
+  color: var(--sp-text-dim);
+  margin-top: 2px;
+}
+.corner-chain {
+  color: var(--sp-gold);
+  display: flex; align-items: center; justify-content: center;
+  filter: drop-shadow(0 0 4px rgba(212, 176, 106, 0.5));
+}
+.nav-sigil {
+  color: var(--solvely-purple);
+  font-size: 13px;
+}
+
+.corner-crystal-bar {
+  position: relative;
+  height: 6px;
+  background: rgba(244, 212, 144, 0.15);
+  border-radius: 3px;
+  overflow: hidden;
+  margin-bottom: 6px;
+}
+.corner-crystal-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--sp-gold-dim) 0%, var(--sp-gold) 50%, var(--sp-gold-bright) 100%);
+  border-radius: 3px;
+  box-shadow: 0 0 8px rgba(212, 176, 106, 0.6);
+  transition: width 0.6s ease;
+}
+.corner-crystal-text {
+  font-size: 11px; font-style: italic;
+  color: var(--sp-text-dim);
+  text-align: center;
+  letter-spacing: 0.5px;
+}
+
+/* ============ Study View (复用 Tarot 互动答题) ============ */
+.study-title {
+  font-size: 24px;
+  font-weight: 700;
+  background: var(--solvely-grad);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  margin-bottom: 24px;
+}
+.study-mock-area { width: 100%; max-width: 720px; }
+.study-question {
+  background: #fff;
+  border-radius: 16px;
+  padding: 32px;
+  box-shadow: 0 4px 24px rgba(122, 92, 240, 0.08);
+}
+.q-header {
+  display: flex; justify-content: space-between; align-items: center;
+  margin-bottom: 16px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid #f0f0f8;
+}
+.q-label { font-size: 13px; color: var(--solvely-text-light); font-weight: 600; }
+.q-subject {
+  font-size: 13px; font-weight: 600;
+  padding: 4px 10px;
+  background: linear-gradient(90deg, rgba(122, 92, 240, 0.1), rgba(208, 96, 240, 0.1));
+  color: var(--solvely-purple);
+  border-radius: 12px;
+}
+.q-text { font-size: 17px; color: var(--solvely-text); line-height: 1.5; margin-bottom: 18px; font-weight: 500; }
+.q-options { display: flex; flex-direction: column; gap: 8px; margin-bottom: 16px; }
+.q-option {
+  display: flex; align-items: center; gap: 10px;
+  padding: 12px 16px;
+  border: 1.5px solid #e8e4ff;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: all 0.15s;
+  font-size: 14px;
+}
+.q-option:hover { border-color: var(--solvely-purple); background: #faf8ff; }
+.q-option.selected { border-color: var(--solvely-purple); background: #f5f0ff; }
+.q-option.correct { border-color: #00a050; background: #f0fff5; }
+.q-option.incorrect { border-color: #d04040; background: #fff0f0; }
+.q-option input { margin: 0; }
+.option-letter { font-weight: 700; color: var(--solvely-purple); min-width: 18px; }
+.q-option.correct .option-letter { color: #00a050; }
+.q-option.incorrect .option-letter { color: #d04040; }
+.option-text { flex: 1; }
+.q-feedback {
+  display: none;
+  padding: 12px 16px;
+  border-radius: 10px;
+  margin-bottom: 12px;
+}
+.q-feedback.correct { background: #f0fff5; border: 1px solid #b0e8c0; }
+.q-feedback.incorrect { background: #fff0f0; border: 1px solid #f0c0c0; }
+.feedback-headline { font-weight: 600; margin-bottom: 4px; font-size: 14px; }
+.q-feedback.correct .feedback-headline { color: #00a050; }
+.q-feedback.incorrect .feedback-headline { color: #d04040; }
+.feedback-explain { font-size: 13px; color: var(--solvely-text-light); line-height: 1.5; }
+.study-btn {
+  background: var(--solvely-grad);
+  color: #fff;
+  border: none;
+  padding: 10px 24px;
+  border-radius: 10px;
+  font-weight: 700; font-size: 14px;
+  cursor: pointer;
+}
+.study-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+/* ============ Pact Status (3 life states) ============ */
+.status-stage {
+  position: relative; z-index: 2;
+  width: 100%; max-width: 560px;
+  padding: 20px;
+  animation: entryFadeIn 0.5s ease;
+}
+.status-card {
+  text-align: center;
+  padding: 36px 28px;
+  background: linear-gradient(180deg, rgba(42, 22, 72, 0.55) 0%, rgba(20, 10, 38, 0.65) 100%);
+  backdrop-filter: blur(16px) saturate(140%);
+  -webkit-backdrop-filter: blur(16px) saturate(140%);
+  border: 1px solid var(--sp-gold);
+  border-radius: 18px;
+  box-shadow:
+    0 18px 50px rgba(0, 0, 0, 0.55),
+    0 0 38px rgba(244, 212, 144, 0.32),
+    0 0 18px rgba(244, 212, 144, 0.20),
+    inset 0 1px 0 rgba(244, 212, 144, 0.18);
+}
+.status-card.status-cracking {
+  border-color: rgba(138, 48, 48, 0.5);
+}
+.status-orbs {
+  display: flex; align-items: center; justify-content: center;
+  gap: 24px;
+  margin-bottom: 24px;
+}
+.status-orb {
+  width: 100px; height: 100px;
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-family: 'IM Fell English SC', serif;
+  font-size: 14px;
+  letter-spacing: 1.5px;
+  color: var(--sp-gold-bright);
+  text-shadow: 0 0 6px rgba(244, 212, 144, 0.6);
+  transition: all 0.6s ease;
+}
+.status-orb-glow {
+  background: radial-gradient(circle at 35% 30%, rgba(244, 212, 144, 0.4) 0%, var(--sp-purple-bright) 40%, var(--sp-purple) 75%);
+  border: 1px solid var(--sp-gold);
+  box-shadow: 0 0 24px rgba(138, 74, 190, 0.5);
+}
+.status-orb-radiant {
+  background: radial-gradient(circle at 35% 30%, rgba(244, 212, 144, 0.7) 0%, #c890e0 40%, var(--sp-purple-bright) 80%);
+  border: 1.5px solid var(--sp-gold-bright);
+  box-shadow:
+    0 0 50px rgba(244, 212, 144, 0.7),
+    0 0 100px rgba(212, 176, 106, 0.3),
+    inset 0 0 24px rgba(255,255,255,0.2);
+  animation: radiantPulse 2.4s ease-in-out infinite;
+}
+@keyframes radiantPulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.04); }
+}
+.status-orb-dim {
+  background: radial-gradient(circle at 35% 30%, rgba(168, 154, 124, 0.2) 0%, rgba(58, 40, 80, 0.5) 60%);
+  border: 1px solid rgba(138, 112, 68, 0.4);
+  box-shadow: 0 0 12px rgba(0,0,0,0.4);
+  color: var(--sp-text-dim);
+  text-shadow: none;
+}
+.status-orb-dim span { opacity: 0.6; }
+
+.status-link {
+  position: relative;
+  width: 54px; height: 54px;
+  display: flex; align-items: center; justify-content: center;
+  background: radial-gradient(circle, var(--sp-bg-2) 0%, var(--sp-bg-1) 100%);
+  border-radius: 50%;
+  font-size: 22px;
+}
+.status-link-bright {
+  border: 1px solid var(--sp-gold);
+  color: var(--sp-gold-bright);
+  text-shadow: 0 0 8px rgba(244, 212, 144, 0.7);
+}
+.status-link-radiant {
+  border: 1.5px solid var(--sp-gold-bright);
+  color: var(--sp-gold-bright);
+  text-shadow: 0 0 14px rgba(244, 212, 144, 1);
+  box-shadow: 0 0 24px rgba(244, 212, 144, 0.5);
+  animation: radiantPulse 2.4s ease-in-out infinite;
+}
+.status-link-broken {
+  border: 1px dashed rgba(138, 48, 48, 0.6);
+  color: rgba(168, 154, 124, 0.5);
+  background: radial-gradient(circle, rgba(58, 20, 30, 0.5) 0%, rgba(26, 10, 26, 0.8) 100%);
+}
+.crack-line {
+  position: absolute;
+  background: linear-gradient(90deg, transparent, var(--sp-crimson-bright), transparent);
+  height: 1px;
+  opacity: 0.7;
+}
+.crack-line-1 {
+  top: 50%; left: -40px; right: -40px;
+  transform: rotate(-12deg);
+  box-shadow: 0 0 4px rgba(184, 48, 42, 0.6);
+}
+.crack-line-2 {
+  top: 60%; left: -36px; right: -36px;
+  transform: rotate(8deg);
+  height: 0.5px;
+  opacity: 0.5;
+}
+
+.status-title {
+  font-family: 'IM Fell English SC', serif;
+  font-size: 28px;
+  letter-spacing: 1.5px;
+  color: var(--sp-gold);
+  margin-bottom: 6px;
+}
+.status-title-dim {
+  color: rgba(168, 154, 124, 0.7);
+}
+.status-sub {
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic;
+  font-size: 15px;
+  color: var(--sp-text-dim);
+  margin-bottom: 18px;
+}
+.status-crystal {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 8px 16px;
+  background: rgba(212, 176, 106, 0.1);
+  border: 0.5px solid var(--sp-gold-dim);
+  border-radius: 20px;
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 14px;
+  color: var(--sp-gold);
+  margin-bottom: 22px;
+}
+.crystal-icon-small {
+  font-size: 16px;
+  color: var(--sp-gold-bright);
+}
+.status-crystal-full {
+  background: rgba(244, 212, 144, 0.2);
+  border-color: var(--sp-gold-bright);
+  color: var(--sp-gold-bright);
+  box-shadow: 0 0 18px rgba(244, 212, 144, 0.4);
+}
+.status-crystal-dim {
+  background: rgba(58, 40, 80, 0.3);
+  border-color: rgba(138, 112, 68, 0.4);
+  color: rgba(168, 154, 124, 0.7);
+}
+.status-body {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 17px; line-height: 1.6;
+  color: var(--sp-text);
+  padding: 0 12px 18px;
+}
+.status-body em { color: var(--sp-gold-bright); }
+.status-body-dim { color: var(--sp-text-dim); }
+.status-body-dim em { color: rgba(244, 212, 144, 0.6); }
+
+.status-toggle {
+  position: relative; z-index: 2;
+  display: flex; gap: 4px;
+  margin-top: 24px;
+  padding: 4px;
+  background: rgba(26, 10, 40, 0.6);
+  border: 0.5px solid var(--sp-gold-dim);
+  border-radius: 10px;
+}
+.status-toggle-btn {
+  padding: 8px 16px;
+  background: transparent;
+  border: none;
+  color: var(--sp-text-dim);
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 14px;
+  cursor: pointer;
+  border-radius: 8px;
+  transition: all 0.2s;
+}
+.status-toggle-btn.active {
+  background: rgba(212, 176, 106, 0.2);
+  color: var(--sp-gold-bright);
+}
+
+/* ============ Demo Toolbar ============ */
+.demo-toolbar {
+  position: fixed;
+  bottom: 20px; left: 20px;
+  z-index: 9999;
+}
+.toolbar-toggle {
+  width: 48px; height: 48px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #2a1448 0%, #5a2080 100%);
+  border: 1.5px solid var(--sp-gold);
+  color: var(--sp-gold-bright);
+  font-size: 22px;
+  cursor: pointer;
+  box-shadow: 0 4px 16px rgba(0,0,0,0.4);
+  transition: transform 0.2s;
+}
+.toolbar-toggle:hover { transform: scale(1.1); }
+.toolbar-panel {
+  display: none;
+  position: absolute;
+  bottom: 60px; left: 0;
+  width: 320px;
+  background: rgba(13, 10, 26, 0.95);
+  backdrop-filter: blur(20px);
+  border: 1px solid var(--sp-gold-dim);
+  border-radius: 12px;
+  padding: 14px;
+  color: var(--sp-text);
+  font-family: 'Inter', sans-serif;
+  flex-direction: column;
+  gap: 12px;
+  box-shadow: 0 12px 36px rgba(0,0,0,0.6);
+}
+.toolbar-panel.open { display: flex; }
+.toolbar-header {
+  display: flex; justify-content: space-between; align-items: center;
+  font-size: 13px; font-weight: 600;
+  color: var(--sp-gold-bright);
+  padding-bottom: 10px;
+  border-bottom: 0.5px solid var(--sp-gold-dim);
+}
+.toolbar-hint { font-size: 10px; color: var(--sp-text-dim); font-weight: 400; font-style: italic; }
+.toolbar-section { display: flex; flex-direction: column; gap: 8px; }
+.toolbar-label {
+  font-size: 10px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--sp-text-dim);
+}
+.toolbar-buttons {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 4px;
+}
+.toolbar-buttons button {
+  padding: 6px 4px;
+  background: rgba(212, 176, 106, 0.1);
+  border: 0.5px solid var(--sp-gold-dim);
+  color: var(--sp-gold-bright);
+  font-size: 10px;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+.toolbar-buttons button:hover { background: rgba(212, 176, 106, 0.25); }
+.toolbar-action {
+  padding: 8px 12px;
+  background: rgba(212, 176, 106, 0.1);
+  border: 0.5px solid var(--sp-gold-dim);
+  color: var(--sp-gold-bright);
+  font-size: 12px;
+  border-radius: 6px;
+  cursor: pointer;
+  text-align: left;
+  transition: background 0.15s;
+}
+.toolbar-action:hover { background: rgba(212, 176, 106, 0.25); }
+.toolbar-reset {
+  background: rgba(138, 48, 48, 0.2);
+  border-color: rgba(184, 48, 42, 0.5);
+  color: #f8c8c0;
+}
+#pick-pact-select {
+  width: 100%;
+  background: rgba(212, 176, 106, 0.08);
+  border: 0.5px solid var(--sp-gold-dim);
+  color: var(--sp-gold-bright);
+  font-size: 12px;
+  padding: 6px 8px;
+  border-radius: 6px;
+}
+
+/* ============ Pact Studio Hub ============ */
+.hub-stage {
+  position: relative; z-index: 2;
+  width: 100%; max-width: 760px;
+  margin: 0 auto;
+  padding: 32px 24px;
+  animation: entryFadeIn 0.6s ease;
+}
+.hub-header {
+  text-align: center;
+  margin-bottom: 36px;
+}
+.hub-orbs {
+  display: flex; align-items: center; justify-content: center;
+  gap: 18px;
+  margin-bottom: 20px;
+}
+.hub-orb {
+  width: 72px; height: 72px;
+  border-radius: 50%;
+  border: 1.5px solid var(--sp-gold);
+  background: radial-gradient(circle at 38% 35%, rgba(244, 212, 144, 0.35) 0%, var(--sp-purple-bright) 40%, var(--sp-purple) 75%, var(--sp-bg-2) 100%);
+  box-shadow:
+    0 0 28px rgba(168, 120, 232, 0.45),
+    inset 0 0 18px rgba(244, 212, 144, 0.22);
+  display: flex; align-items: center; justify-content: center;
+  animation: orbBreath 4s ease-in-out infinite;
+}
+.hub-orb-other { animation-delay: 2s; }
+.hub-orb-name {
+  font-family: 'IM Fell English SC', serif;
+  font-size: 11px;
+  letter-spacing: 1.2px;
+  color: var(--sp-gold-bright);
+  text-shadow: 0 0 8px rgba(244, 212, 144, 0.7);
+}
+.hub-sigil-wrap {
+  width: 36px; height: 36px;
+  color: var(--sp-gold-bright);
+  filter: drop-shadow(0 0 10px rgba(244, 212, 144, 0.5));
+  animation: sigilRotate 18s linear infinite;
+}
+.hub-sigil-wrap svg { width: 100%; height: 100%; }
+
+.hub-eyebrow {
+  font-family: 'IM Fell English SC', serif;
+  font-size: 11px;
+  letter-spacing: 4px;
+  color: var(--sp-gold-dim);
+  margin-bottom: 8px;
+}
+.hub-title {
+  font-family: 'IM Fell English SC', serif;
+  font-size: 36px;
+  letter-spacing: 2px;
+  color: var(--sp-gold-bright);
+  margin-bottom: 4px;
+}
+.hub-subtitle {
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic;
+  font-size: 16px;
+  color: var(--sp-text-dim);
+  margin-bottom: 20px;
+}
+.hub-progress {
+  max-width: 360px;
+  margin: 0 auto;
+}
+.hub-progress-bar {
+  height: 6px;
+  background: rgba(212, 176, 106, 0.12);
+  border-radius: 3px;
+  border: 0.5px solid var(--sp-gold-dim);
+  overflow: hidden;
+}
+.hub-progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--sp-gold) 0%, var(--sp-gold-bright) 100%);
+  box-shadow: 0 0 8px rgba(244, 212, 144, 0.6);
+  transition: width 0.6s ease;
+}
+.hub-progress-text {
+  margin-top: 8px;
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic;
+  font-size: 13px;
+  color: var(--sp-text-dim);
+}
+
+.hub-rituals {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+.ritual-card {
+  position: relative;
+  display: flex; align-items: center; gap: 14px;
+  padding: 22px 24px;
+  background: linear-gradient(160deg, rgba(42, 22, 72, 0.55) 0%, rgba(20, 10, 38, 0.65) 100%);
+  backdrop-filter: blur(14px) saturate(140%);
+  -webkit-backdrop-filter: blur(14px) saturate(140%);
+  border: 1px solid var(--sp-gold);
+  border-radius: 16px;
+  cursor: pointer;
+  text-align: left;
+  color: var(--sp-text);
+  transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
+  box-shadow:
+    0 10px 32px rgba(0, 0, 0, 0.5),
+    0 0 26px rgba(244, 212, 144, 0.26),
+    0 0 12px rgba(244, 212, 144, 0.18),
+    inset 0 1px 0 rgba(244, 212, 144, 0.14);
+  overflow: hidden;
+}
+.ritual-card::before {
+  content: '';
+  position: absolute;
+  inset: 5px;
+  border: 0.5px solid rgba(244, 212, 144, 0.28);
+  border-radius: 10px;
+  pointer-events: none;
+}
+.ritual-card:hover {
+  transform: translateY(-3px);
+  border-color: var(--sp-gold-bright);
+  box-shadow:
+    0 14px 36px rgba(0, 0, 0, 0.55),
+    0 0 38px rgba(244, 212, 144, 0.45),
+    0 0 18px rgba(244, 212, 144, 0.30),
+    inset 0 1px 0 rgba(244, 212, 144, 0.22);
+}
+.ritual-card-inner {
+  display: flex; flex-direction: column; gap: 4px;
+  flex: 1;
+}
+.ritual-icon {
+  font-size: 24px;
+  position: absolute; top: 18px; right: 20px;
+  opacity: 0.85;
+}
+.ritual-name {
+  font-family: 'IM Fell English SC', serif;
+  font-size: 15px;
+  letter-spacing: 1px;
+  color: var(--sp-gold-bright);
+  margin-bottom: 4px;
+}
+.ritual-sub {
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic;
+  font-size: 13px;
+  line-height: 1.4;
+  color: rgba(236, 228, 212, 0.78);
+  padding-right: 28px;
+}
+.ritual-primary {
+  background: linear-gradient(160deg, rgba(184, 80, 112, 0.5) 0%, rgba(232, 168, 144, 0.3) 100%);
+  border-color: var(--sp-rose-gold);
+}
+.ritual-primary .ritual-name { color: var(--sp-rose-gold-bright); }
+.ritual-primary .ritual-arrow {
+  position: absolute; right: 22px;
+  font-size: 20px;
+  color: var(--sp-rose-gold-bright);
+}
+.ritual-badge {
+  position: absolute;
+  bottom: 14px; right: 16px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 9.5px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--sp-moonlight);
+  background: rgba(200, 212, 240, 0.12);
+  border: 0.5px solid rgba(200, 212, 240, 0.4);
+  padding: 3px 8px;
+  border-radius: 10px;
+}
+.ritual-badge-new {
+  color: var(--sp-rose-gold-bright);
+  background: rgba(232, 168, 144, 0.15);
+  border-color: rgba(232, 168, 144, 0.5);
+}
+
+.hub-footer {
+  text-align: center;
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic;
+  font-size: 12px;
+  color: var(--sp-text-dim);
+  opacity: 0.65;
+  letter-spacing: 1px;
+}
+
+/* ============ Back link (在 sub-views 顶部) ============ */
+.back-link {
+  display: inline-block;
+  margin-bottom: 20px;
+  background: transparent;
+  border: none;
+  color: var(--sp-text-dim);
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic;
+  font-size: 13px;
+  cursor: pointer;
+  letter-spacing: 0.5px;
+  transition: color 0.2s;
+}
+.back-link:hover { color: var(--sp-gold-bright); }
+
+/* ============ Pact Diary ============ */
+#view-diary { overflow-y: auto; align-items: flex-start; }
+#view-diary.active { display: flex; }
+.diary-stage {
+  position: relative; z-index: 2;
+  width: 100%; max-width: 680px;
+  margin: 0 auto;
+  padding: 28px 24px 200px;  /* 底部留 200px 防被 fixed compose 遮挡 */
+  animation: entryFadeIn 0.6s ease;
+}
+.diary-header { text-align: center; margin-bottom: 30px; }
+.diary-eyebrow {
+  font-family: 'IM Fell English SC', serif;
+  font-size: 11px;
+  letter-spacing: 4px;
+  color: var(--sp-gold-dim);
+  margin-bottom: 8px;
+}
+.diary-title {
+  font-family: 'IM Fell English SC', serif;
+  font-size: 30px;
+  letter-spacing: 2px;
+  color: var(--sp-gold-bright);
+  margin-bottom: 6px;
+}
+.diary-sub {
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic;
+  font-size: 14px;
+  color: var(--sp-text-dim);
+}
+.diary-timeline {
+  display: flex; flex-direction: column;
+  gap: 18px;
+  margin-bottom: 28px;
+}
+.diary-entry {
+  display: flex;
+  max-width: 78%;
+  position: relative;
+  animation: entryFadeIn 0.5s ease both;
+}
+.diary-entry.entry-self { align-self: flex-end; flex-direction: row-reverse; }
+.diary-entry.entry-other { align-self: flex-start; }
+.diary-letter {
+  background: linear-gradient(180deg, var(--parch-1) 0%, var(--parch-2) 100%);
+  color: var(--parch-ink);
+  font-family: 'Cormorant Garamond', serif;
+  padding: 16px 18px 14px;
+  border-radius: 4px;
+  box-shadow:
+    0 8px 22px rgba(0, 0, 0, 0.45),
+    inset 0 0 60px rgba(180, 140, 80, 0.18);
+  border: 1px solid var(--parch-3);
+  position: relative;
+  min-width: 180px;
+}
+.diary-letter::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0; height: 10px;
+  background: linear-gradient(180deg, rgba(120,90,40,0.22), transparent);
+  border-radius: 4px 4px 0 0;
+  pointer-events: none;
+}
+.diary-letter-author {
+  font-family: 'IM Fell English SC', serif;
+  font-size: 10px;
+  letter-spacing: 1.5px;
+  color: rgba(96, 58, 36, 0.7);
+  margin-bottom: 6px;
+  text-transform: uppercase;
+}
+.diary-letter-body {
+  font-size: 15px;
+  line-height: 1.55;
+  font-style: italic;
+}
+.diary-letter-meta {
+  margin-top: 8px;
+  font-family: 'IM Fell English SC', serif;
+  font-size: 9.5px;
+  letter-spacing: 1.5px;
+  color: rgba(96, 58, 36, 0.55);
+  text-transform: uppercase;
+}
+.diary-letter-paw {
+  position: absolute;
+  bottom: -8px; right: 10px;
+  width: 22px; height: 22px;
+  color: var(--sp-rose-gold);
+  filter: drop-shadow(0 2px 4px rgba(184, 80, 112, 0.5));
+}
+.diary-entry.entry-self .diary-letter-paw { right: auto; left: 10px; }
+
+.diary-compose {
+  /* 固定在视窗底部，始终可见 */
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: calc(100% - 48px);
+  max-width: 632px;
+  z-index: 10;
+  background: linear-gradient(160deg, rgba(42, 22, 72, 0.82) 0%, rgba(20, 10, 38, 0.92) 100%);
+  backdrop-filter: blur(20px) saturate(150%);
+  -webkit-backdrop-filter: blur(20px) saturate(150%);
+  border: 1.5px solid var(--sp-gold);
+  border-radius: 18px;
+  padding: 18px 20px 16px;
+  box-shadow:
+    0 12px 38px rgba(0, 0, 0, 0.65),
+    0 0 32px rgba(244, 212, 144, 0.32),
+    0 0 16px rgba(244, 212, 144, 0.22),
+    inset 0 1px 0 rgba(244, 212, 144, 0.18);
+}
+.diary-compose-label {
+  font-family: 'IM Fell English SC', serif;
+  font-size: 12px;
+  letter-spacing: 2px;
+  color: var(--sp-gold-bright);
+  margin-bottom: 10px;
+  text-transform: uppercase;
+}
+.diary-textarea {
+  width: 100%;
+  min-height: 84px;
+  background: rgba(0, 0, 0, 0.3);
+  border: 1px solid var(--sp-gold-dim);
+  border-radius: 8px;
+  padding: 12px 14px;
+  color: var(--sp-text);
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic;
+  font-size: 14px;
+  resize: vertical;
+  outline: none;
+  transition: border-color 0.3s;
+}
+.diary-textarea:focus { border-color: var(--sp-gold-bright); }
+.diary-textarea::placeholder { color: var(--sp-text-dim); opacity: 0.6; }
+.diary-compose-row {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-top: 10px;
+}
+.diary-charcount {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 1px;
+  color: var(--sp-text-dim);
+}
+.diary-send {
+  background: var(--sp-wax);
+  color: #fff8e8;
+  border: none;
+  padding: 9px 18px;
+  border-radius: 8px;
+  font-family: 'IM Fell English SC', serif;
+  font-size: 12px;
+  letter-spacing: 1.5px;
+  cursor: pointer;
+  text-transform: uppercase;
+  transition: background 0.2s, transform 0.2s;
+}
+.diary-send:hover { background: var(--sp-crimson-bright); transform: translateY(-1px); }
+
+/* ============ Solvi Oracle ============ */
+.oracle-stage {
+  position: relative; z-index: 2;
+  width: 100%; max-width: 580px;
+  margin: 0 auto;
+  padding: 28px 24px;
+  text-align: center;
+  animation: entryFadeIn 0.6s ease;
+}
+.oracle-card {
+  background: linear-gradient(165deg, rgba(50, 26, 82, 0.62) 0%, rgba(20, 10, 38, 0.78) 100%);
+  backdrop-filter: blur(16px) saturate(140%);
+  -webkit-backdrop-filter: blur(16px) saturate(140%);
+  border: 1.2px solid var(--sp-gold);
+  border-radius: 22px;
+  padding: 28px 30px 22px;
+  box-shadow:
+    0 22px 60px rgba(0, 0, 0, 0.6),
+    0 0 40px rgba(244, 212, 144, 0.32),
+    0 0 18px rgba(244, 212, 144, 0.22),
+    inset 0 1px 0 rgba(244, 212, 144, 0.20);
+  position: relative;
+  overflow: hidden;
+}
+.oracle-card::before {
+  content: '';
+  position: absolute;
+  inset: 7px;
+  border: 0.5px solid rgba(244, 212, 144, 0.32);
+  border-radius: 14px;
+  pointer-events: none;
+}
+.oracle-solvi {
+  width: 90px; height: 102px;  /* 缩小一半多 */
+  margin: 0 auto 4px;
+  object-fit: contain;
+  filter: brightness(0.96) saturate(1.05)
+          drop-shadow(0 0 10px rgba(168, 120, 232, 0.55))
+          drop-shadow(0 6px 14px rgba(20, 8, 40, 0.6));
+}
+.oracle-meta {
+  display: flex; flex-direction: column; align-items: center;
+  gap: 4px;
+  margin-bottom: 16px;
+}
+.oracle-date {
+  font-family: 'IM Fell English SC', serif;
+  font-size: 11px;
+  letter-spacing: 2px;
+  color: var(--sp-gold-bright);
+  text-transform: uppercase;
+}
+.oracle-pact-name {
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic;
+  font-size: 12px;
+  color: var(--sp-text-dim);
+}
+.oracle-text {
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic;
+  font-size: 19px;
+  line-height: 1.55;
+  color: var(--sp-text);
+  padding: 0 12px 18px;
+  border-bottom: 0.5px solid var(--sp-gold-dim);
+  margin-bottom: 16px;
+}
+.oracle-nav {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 14px;
+}
+.oracle-nav-btn {
+  background: transparent;
+  border: 1px solid var(--sp-gold-dim);
+  color: var(--sp-gold-bright);
+  padding: 7px 12px;
+  border-radius: 8px;
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic;
+  font-size: 12px;
+  cursor: pointer;
+  transition: border-color 0.2s, background 0.2s;
+}
+.oracle-nav-btn:hover {
+  border-color: var(--sp-gold-bright);
+  background: rgba(244, 212, 144, 0.08);
+}
+.oracle-nav-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+.oracle-page {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  color: var(--sp-text-dim);
+  letter-spacing: 1.5px;
+}
+.oracle-footer {
+  margin-top: 18px;
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic;
+  font-size: 12.5px;
+  color: var(--sp-text-dim);
+  line-height: 1.55;
+  opacity: 0.75;
+}
+
+/* ============ Shared Lockscreen ============ */
+.lockscreen-stage {
+  position: relative; z-index: 2;
+  width: 100%; max-width: 880px;
+  margin: 0 auto;
+  padding: 24px 24px 28px;
+  text-align: center;
+  animation: entryFadeIn 0.6s ease;
+}
+.lockscreen-header { margin-bottom: 22px; }
+/* Lockscreen / Oracle 视图可滚动 */
+#view-lockscreen, #view-oracle { overflow-y: auto; align-items: flex-start; }
+#view-lockscreen.active, #view-oracle.active { display: flex; }
+.lockscreen-stage, .oracle-stage { padding-bottom: 40px; }
+
+/* ========= Photo upload slots（两张照片：你 & TA）========= */
+.photo-uploads {
+  display: flex; align-items: center; justify-content: center;
+  gap: 20px;
+  margin: 4px auto 22px;
+  max-width: 560px;
+}
+.photo-slot {
+  flex: 1;
+  display: flex;
+}
+.photo-slot-label {
+  width: 100%;
+  display: flex; flex-direction: column; align-items: center;
+  padding: 14px 14px 16px;
+  background: linear-gradient(160deg, rgba(42, 22, 72, 0.55) 0%, rgba(20, 10, 38, 0.7) 100%);
+  border: 1.5px dashed rgba(244, 212, 144, 0.5);
+  border-radius: 14px;
+  cursor: pointer;
+  transition: border-color 0.25s, transform 0.25s, box-shadow 0.25s;
+}
+.photo-slot-label:hover {
+  border-color: var(--sp-gold-bright);
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px rgba(244, 212, 144, 0.20);
+}
+.photo-slot.has-photo .photo-slot-label {
+  border-style: solid;
+  border-color: var(--sp-gold-bright);
+  box-shadow: 0 0 20px rgba(244, 212, 144, 0.25);
+}
+.photo-slot-preview {
+  width: 72px; height: 72px;
+  border-radius: 50%;
+  background: linear-gradient(160deg, rgba(168, 120, 232, 0.20) 0%, rgba(74, 40, 128, 0.30) 100%);
+  border: 1px solid rgba(244, 212, 144, 0.35);
+  display: flex; align-items: center; justify-content: center;
+  margin-bottom: 8px;
+  overflow: hidden;
+  background-size: cover;
+  background-position: center;
+}
+.photo-slot.has-photo .photo-slot-preview {
+  border-color: var(--sp-gold-bright);
+  box-shadow: 0 0 14px rgba(244, 212, 144, 0.45);
+}
+.photo-slot-icon {
+  font-size: 26px;
+  color: var(--sp-gold-bright);
+  font-weight: 300;
+  text-shadow: 0 0 8px rgba(244, 212, 144, 0.5);
+}
+.photo-slot.has-photo .photo-slot-icon { display: none; }
+.photo-slot-name {
+  font-family: 'IM Fell English SC', serif;
+  font-size: 12px;
+  letter-spacing: 1.5px;
+  color: var(--sp-gold-bright);
+  margin-bottom: 2px;
+}
+.photo-slot-hint {
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic;
+  font-size: 11px;
+  color: var(--sp-text-dim);
+  opacity: 0.75;
+}
+.photo-slot.has-photo .photo-slot-hint {
+  color: var(--sp-rose-gold-bright);
+  opacity: 1;
+}
+.photo-slot-divider {
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic;
+  font-size: 26px;
+  color: var(--sp-rose-gold);
+  text-shadow: 0 0 10px rgba(212, 152, 136, 0.55);
+}
+
+/* ========= iPhone 背景照片层 ========= */
+.iphone-bg-photo {
+  position: absolute;
+  inset: 0;
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  opacity: 0;
+  transition: opacity 0.5s ease;
+  z-index: 0;
+}
+.iphone-bg-photo.has-photo { opacity: 0.85; }
+.iphone-bg-overlay {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(180deg,
+      rgba(20, 10, 38, 0.35) 0%,
+      rgba(20, 10, 38, 0.15) 30%,
+      rgba(20, 10, 38, 0.55) 70%,
+      rgba(20, 10, 38, 0.85) 100%);
+  z-index: 1;
+  pointer-events: none;
+}
+.iphone-screen > *:not(.iphone-bg-photo):not(.iphone-bg-overlay) {
+  position: relative;
+  z-index: 2;
+}
+.phone-bg-tag {
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic;
+  font-size: 11px;
+  color: var(--sp-rose-gold-bright);
+  opacity: 0.75;
+  margin-left: 4px;
+}
+
+.lockscreens-pair {
+  display: flex; align-items: center; justify-content: center;
+  gap: 36px;
+  margin: 12px 0 26px;
+}
+.iphone-wrap {
+  display: flex; flex-direction: column; align-items: center;
+}
+.iphone-frame {
+  width: 232px;
+  height: 480px;
+  background: linear-gradient(180deg, #0a0612 0%, #14081e 100%);
+  border: 2.5px solid #2a1a3a;
+  border-radius: 36px;
+  padding: 8px;
+  position: relative;
+  box-shadow:
+    0 20px 60px rgba(0, 0, 0, 0.6),
+    inset 0 0 0 1px rgba(244, 212, 144, 0.08);
+}
+.iphone-notch {
+  position: absolute;
+  top: 14px; left: 50%;
+  transform: translateX(-50%);
+  width: 88px; height: 22px;
+  background: #000;
+  border-radius: 14px;
+  z-index: 2;
+}
+.iphone-screen {
+  width: 100%; height: 100%;
+  border-radius: 28px;
+  position: relative;
+  overflow: hidden;
+  display: flex; flex-direction: column;
+  background:
+    radial-gradient(ellipse at 50% 30%, rgba(168, 120, 232, 0.3) 0%, transparent 55%),
+    radial-gradient(ellipse at 80% 80%, rgba(232, 168, 144, 0.18) 0%, transparent 55%),
+    radial-gradient(ellipse at center, var(--sp-bg-2) 0%, var(--sp-bg-1) 100%);
+  color: var(--sp-text);
+  font-family: 'Cormorant Garamond', serif;
+  padding: 14px 16px 18px;
+}
+.iphone-screen.lockscreen-other {
+  background:
+    radial-gradient(ellipse at 30% 30%, rgba(232, 168, 144, 0.28) 0%, transparent 55%),
+    radial-gradient(ellipse at 70% 80%, rgba(200, 212, 240, 0.2) 0%, transparent 55%),
+    radial-gradient(ellipse at center, var(--sp-bg-3) 0%, var(--sp-bg-1) 100%);
+}
+.lock-status-bar {
+  display: flex; justify-content: space-between;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 9px;
+  letter-spacing: 1px;
+  color: var(--sp-text);
+  opacity: 0.85;
+  margin-top: 4px;
+}
+.lock-time {
+  font-family: 'IM Fell English SC', serif;
+  font-size: 56px;
+  letter-spacing: 1px;
+  color: var(--sp-text);
+  text-align: center;
+  margin: 32px 0 4px;
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.5);
+}
+.lock-date {
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic;
+  font-size: 12px;
+  text-align: center;
+  color: var(--sp-text-dim);
+  margin-bottom: 28px;
+}
+.lock-pact-block {
+  text-align: center;
+  padding: 16px 12px;
+  background: rgba(20, 10, 38, 0.55);
+  border: 0.5px solid rgba(244, 212, 144, 0.5);
+  border-radius: 14px;
+  backdrop-filter: blur(14px) saturate(140%);
+  -webkit-backdrop-filter: blur(14px) saturate(140%);
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.35);
+}
+.lock-sigil-wrap {
+  width: 36px; height: 36px;
+  margin: 0 auto 8px;
+  color: var(--sp-gold-bright);
+  filter: drop-shadow(0 0 8px rgba(244, 212, 144, 0.6));
+}
+.lock-sigil-wrap svg { width: 100%; height: 100%; }
+.lock-pact-name {
+  font-family: 'IM Fell English SC', serif;
+  font-size: 13px;
+  letter-spacing: 1.5px;
+  color: var(--sp-gold-bright);
+  margin-bottom: 2px;
+}
+.lock-bond-line {
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic;
+  font-size: 11px;
+  color: var(--sp-text-dim);
+  margin-bottom: 8px;
+}
+.lock-crystal-bar {
+  height: 3px;
+  background: rgba(212, 176, 106, 0.15);
+  border-radius: 2px;
+  overflow: hidden;
+  margin: 0 6px 6px;
+}
+.lock-crystal-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--sp-gold) 0%, var(--sp-gold-bright) 100%);
+  box-shadow: 0 0 6px rgba(244, 212, 144, 0.6);
+}
+.lock-status-text {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 8.5px;
+  letter-spacing: 0.5px;
+  color: var(--sp-gold-bright);
+  opacity: 0.85;
+}
+.lock-bottom {
+  margin-top: auto;
+  display: flex; justify-content: space-between;
+  padding: 0 18px 4px;
+  font-size: 10px;
+  color: var(--sp-text-dim);
+  opacity: 0.6;
+}
+.iphone-label {
+  margin-top: 14px;
+  font-family: 'IM Fell English SC', serif;
+  font-size: 12px;
+  letter-spacing: 2px;
+  color: var(--sp-gold);
+  text-transform: uppercase;
+}
+.lockscreen-actions {
+  display: flex; gap: 14px; justify-content: center; align-items: center;
+  margin-bottom: 14px;
+}
+.lockscreen-actions .primary-btn,
+.lockscreen-actions .secondary-btn { margin: 0; }   /* 覆盖 .primary-btn 默认的 margin: 0 auto */
+.secondary-btn {
+  background: transparent;
+  border: 1px solid var(--sp-gold);
+  color: var(--sp-gold-bright);
+  padding: 10px 22px;
+  border-radius: 8px;
+  font-family: 'IM Fell English SC', serif;
+  font-size: 13px;
+  letter-spacing: 1.5px;
+  cursor: pointer;
+  text-transform: uppercase;
+  transition: background 0.2s;
+}
+.secondary-btn:hover { background: rgba(244, 212, 144, 0.1); }
+.lockscreen-note {
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic;
+  font-size: 13px;
+  color: var(--sp-text-dim);
+  opacity: 0.75;
+}
+
+/* ============ Responsive ============ */
+@media (max-width: 900px) {
+  .naming-layout { flex-direction: column; gap: 20px; }
+  .solvi-character-side { flex-direction: row; }
+  .corner-pact { width: 240px; right: 16px; bottom: 16px; }
+}

@@ -1,0 +1,920 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Soul Pact · Solvi</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Inter:wght@400;500;600;700&family=IM+Fell+English+SC&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <!-- ============ VIEW 1: Solvely 主页 ============ -->
+  <div id="view-home" class="view view-light active">
+    <aside class="sidebar">
+      <div class="sidebar-logo">
+        <img src="assets/solvely-logo.png" alt="" class="logo-icon">
+        <span class="logo-text">Solvely.ai</span>
+      </div>
+      <nav class="sidebar-nav">
+        <a href="#" class="nav-item">🏠 Home</a>
+        <a href="#" class="nav-item">📖 AI Study</a>
+        <a href="#" class="nav-item">📝 AI Live Notes</a>
+        <a href="#" class="nav-item">✨ AI Humanizer</a>
+        <a href="#" class="nav-item">🎯 Exam Predictor</a>
+        <a href="#" class="nav-item">🎮 Mini Games</a>
+        <a href="#" class="nav-item nav-item-new" data-action="enter-pact">
+          <span class="nav-sigil">❖</span> Soul Pact
+          <span class="badge-new">NEW</span>
+        </a>
+        <a href="#" class="nav-item">🔮 Ask Solvi</a>
+        <a href="#" class="nav-item">📂 Others</a>
+      </nav>
+      <div class="sidebar-bottom">
+        <button class="upgrade-btn">
+          <span class="discount">57%<br>OFF</span>
+          ⚡ Upgrade
+        </button>
+        <div class="user-badge">
+          <div class="user-avatar">U</div>
+          <span>User_pw5Hk3</span>
+        </div>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <h1 class="hero-title">Solvely: Your personal study companion</h1>
+      <p class="hero-subtitle">✨ Get instant, reliable study help ✨</p>
+
+      <div class="solver-card">
+        <div class="solver-tabs">
+          <div class="tab active">Solver</div>
+          <div class="tab">📇 Flashcard</div>
+          <div class="tab">📊 Quiz</div>
+          <div class="tab">📋 Study Guide</div>
+          <div class="tab">📝 Mock Exam</div>
+        </div>
+        <div class="solver-body">
+          <div class="upload-area">
+            <p class="upload-title"><strong>Choose file</strong> or drag &amp; drop to upload</p>
+            <p class="upload-sub">Support type: image, pdf, word, excel, ppt and txt</p>
+          </div>
+          <p class="solver-placeholder">Type or upload your questions</p>
+          <div class="solver-footer">
+            <span>📷 Screenshot</span>
+            <div class="solver-actions">
+              <select class="model-select">
+                <option>Solvely AI</option>
+              </select>
+              <button class="solve-btn">Solve</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Soul Pact 入口 banner -->
+      <div class="pact-banner" data-action="enter-pact">
+        <div class="banner-glow"></div>
+        <div class="banner-content">
+          <div class="banner-icon">
+            <div class="banner-ring banner-ring-a"></div>
+            <div class="banner-ring banner-ring-b"></div>
+          </div>
+          <div class="banner-text">
+            <h3>❖ Soul Pact &middot; Bind a Bond</h3>
+            <p>Choose one. Name them. Let the pact see you both.</p>
+          </div>
+          <button class="banner-btn">Begin the rite →</button>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- ============ VIEW 2: Entry 过渡屏 ============ -->
+  <div id="view-entry" class="view view-dark">
+    <div class="bg-stars"></div>
+    <div class="floating-mist"></div>
+    <div class="gold-particles" data-particles="12"></div>
+    <div class="drifting-words" data-drift="12"></div>
+    <div class="entry-content">
+      <div class="entry-sigil">
+        <div class="sigil-ring"></div>
+        <svg class="sigil-inner-svg" viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="1.4">
+          <circle cx="38" cy="50" r="24" />
+          <circle cx="62" cy="50" r="24" />
+          <circle cx="50" cy="50" r="1.8" fill="currentColor" stroke="none"/>
+        </svg>
+      </div>
+      <h2 class="entry-title">SOUL · PACT</h2>
+      <p class="entry-sub">A bond is forming.<br><em>It only needs a name.</em></p>
+    </div>
+  </div>
+
+  <!-- ============ VIEW 3: Choose Pact Type ============ -->
+  <div id="view-choose" class="view view-dark">
+    <div class="bg-stars"></div>
+    <div class="floating-mist"></div>
+    <div class="gold-particles" data-particles="11"></div>
+    <div class="drifting-words" data-drift="11"></div>
+
+    <!-- 顶部居中装饰：金色月相三联（弦月-太阳-弦月）-->
+    <svg class="celestial-trio" viewBox="0 0 320 60" aria-hidden="true">
+      <!-- 左弦月（凸起向右） -->
+      <path d="M 40 14 A 16 16 0 1 0 40 46 A 11 14 0 1 1 40 14 Z" fill="currentColor" opacity="0.85"/>
+      <!-- 中央太阳：圆环 + 中心点 + 8 道光芒 -->
+      <circle cx="160" cy="30" r="9" fill="currentColor" opacity="0.95"/>
+      <circle cx="160" cy="30" r="14" fill="none" stroke="currentColor" stroke-width="1" opacity="0.7"/>
+      <g stroke="currentColor" stroke-width="1.2" opacity="0.85" stroke-linecap="round">
+        <line x1="160" y1="6" x2="160" y2="13"/>
+        <line x1="160" y1="47" x2="160" y2="54"/>
+        <line x1="136" y1="30" x2="143" y2="30"/>
+        <line x1="177" y1="30" x2="184" y2="30"/>
+        <line x1="143" y1="13" x2="148" y2="18"/>
+        <line x1="172" y1="42" x2="177" y2="47"/>
+        <line x1="177" y1="13" x2="172" y2="18"/>
+        <line x1="148" y1="42" x2="143" y2="47"/>
+      </g>
+      <!-- 右弦月（凸起向左，镜像） -->
+      <path d="M 280 14 A 16 16 0 1 1 280 46 A 11 14 0 1 0 280 14 Z" fill="currentColor" opacity="0.85"/>
+      <!-- 三相之间的细虚线 -->
+      <line x1="60" y1="30" x2="142" y2="30" stroke="currentColor" stroke-width="0.6" stroke-dasharray="2 4" opacity="0.6"/>
+      <line x1="178" y1="30" x2="260" y2="30" stroke="currentColor" stroke-width="0.6" stroke-dasharray="2 4" opacity="0.6"/>
+      <!-- 末端小星 -->
+      <circle cx="20" cy="30" r="1.5" fill="currentColor" opacity="0.9"/>
+      <circle cx="300" cy="30" r="1.5" fill="currentColor" opacity="0.9"/>
+    </svg>
+
+    <!-- 流星 -->
+    <span class="meteor meteor-1"></span>
+    <span class="meteor meteor-2"></span>
+    <span class="meteor meteor-3"></span>
+
+    <!-- 左右占星符号点缀 -->
+    <svg class="occult-mark mark-left" viewBox="0 0 60 60" aria-hidden="true">
+      <circle cx="30" cy="30" r="22" fill="none" stroke="currentColor" stroke-width="0.8" opacity="0.5"/>
+      <path d="M 30 8 L 36 24 L 52 24 L 39 34 L 44 50 L 30 40 L 16 50 L 21 34 L 8 24 L 24 24 Z" fill="none" stroke="currentColor" stroke-width="0.8" opacity="0.65"/>
+    </svg>
+    <svg class="occult-mark mark-right" viewBox="0 0 60 60" aria-hidden="true">
+      <circle cx="30" cy="30" r="22" fill="none" stroke="currentColor" stroke-width="0.8" opacity="0.5"/>
+      <circle cx="30" cy="30" r="14" fill="none" stroke="currentColor" stroke-width="0.6" opacity="0.4"/>
+      <line x1="30" y1="6" x2="30" y2="54" stroke="currentColor" stroke-width="0.6" opacity="0.5"/>
+      <line x1="6" y1="30" x2="54" y2="30" stroke="currentColor" stroke-width="0.6" opacity="0.5"/>
+      <circle cx="30" cy="30" r="3" fill="currentColor" opacity="0.7"/>
+    </svg>
+
+    <div class="solvi-character solvi-character-top">
+      <img src="assets/solvi-mystic.png" alt="Solvi" class="solvi-img solvi-img-witness solvi-img-choose">
+      <div class="solvi-bubble solvi-bubble-mystic" id="solvi-bubble-choose">
+        <span class="bubble-corner bubble-corner-tl">✦</span>
+        <span class="bubble-corner bubble-corner-tr">✦</span>
+        <span class="bubble-eyebrow">~ Solvi whispers ~</span>
+        <p class="bubble-line">Three bonds wait beneath the table.</p>
+        <p class="bubble-line bubble-line-em">Choose the one your soul already knows.</p>
+        <span class="bubble-corner bubble-corner-bl">✦</span>
+        <span class="bubble-corner bubble-corner-br">✦</span>
+      </div>
+    </div>
+
+    <div class="card-fan" id="card-fan">
+      <!-- 3 cards injected by JS -->
+    </div>
+
+    <div class="hint-text">
+      <span class="hint-deco">·</span>
+      <span class="hint-deco-line"></span>
+      Click any pact to draw it forward
+      <span class="hint-deco-line"></span>
+      <span class="hint-deco">·</span>
+    </div>
+  </div>
+
+  <!-- ============ VIEW 4: Naming Ritual ============ -->
+  <div id="view-naming" class="view view-dark">
+    <div class="bg-stars"></div>
+    <div class="floating-mist"></div>
+    <div class="gold-particles" data-particles="11"></div>
+    <div class="drifting-words" data-drift="11"></div>
+
+    <div class="naming-layout">
+      <div class="solvi-character-side">
+        <img src="assets/solvi-mystic.png" alt="Solvi" class="solvi-img-small solvi-img-witness">
+        <div class="solvi-bubble solvi-bubble-side">
+          The pact has chosen: <span id="naming-pact-name">"Twin Flame"</span>.<br>
+          Now speak both names — yours, and the soul you bind.<br>
+          <em>The pact cannot see what isn't named.</em>
+        </div>
+      </div>
+
+      <div class="naming-scroll">
+        <div class="scroll-header">
+          <span class="scroll-sigil" id="naming-sigil">♆</span>
+          <p class="scroll-eyebrow">The Pact of</p>
+          <h2 class="scroll-title" id="naming-title">Twin Flame</h2>
+          <p class="scroll-oath" id="naming-oath">"What you learn, I shall learn. What you forget, I shall remember."</p>
+        </div>
+
+        <div class="scroll-fields">
+          <div class="scroll-field">
+            <label>This is sworn by</label>
+            <input type="text" id="input-name-self" placeholder="your true name" maxlength="20" autocomplete="off">
+          </div>
+          <div class="scroll-ampersand">&amp;</div>
+          <div class="scroll-field">
+            <label>And bound to</label>
+            <input type="text" id="input-name-other" placeholder="the soul you choose" maxlength="20" autocomplete="off">
+          </div>
+        </div>
+
+        <div class="scroll-signature">
+          <p class="signature-label">— sign your mark here —</p>
+          <div class="signature-wrap">
+            <canvas id="signature-canvas"></canvas>
+            <div class="signature-baseline"></div>
+            <button class="signature-clear" type="button" title="Clear signature">↺</button>
+          </div>
+          <p class="signature-hint" id="signature-hint">Drag with your finger or mouse, like signing with a quill.</p>
+        </div>
+
+        <button class="primary-btn" id="seal-btn" data-action="begin-sealing" disabled>
+          Press Solvi's paw to seal →
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ VIEW 5: Sealing Animation ============ -->
+  <div id="view-sealing" class="view view-dark">
+    <div class="bg-stars"></div>
+    <div class="floating-mist"></div>
+    <div class="gold-particles" id="sealing-particles" data-particles="14"></div>
+    <div class="drifting-words" data-drift="11"></div>
+    <div class="sealing-flash" id="sealing-flash"></div>
+
+    <div class="sealing-stage">
+      <!-- 魔法阵：6 层 SVG，每层独立旋转 -->
+      <div class="magic-circle" id="magic-circle">
+        <!-- 中心爆发光 -->
+        <div class="mc-burst"></div>
+
+        <!-- 中央大爪印 — Solvi 拍下的瞬间 -->
+        <svg class="mc-center-paw" id="mc-center-paw" viewBox="0 0 60 60" fill="currentColor" aria-hidden="true">
+          <ellipse cx="30" cy="42" rx="13.5" ry="10.5"/>
+          <ellipse cx="13" cy="24" rx="4.5" ry="6.8" transform="rotate(-22 13 24)"/>
+          <ellipse cx="24" cy="13" rx="4.2" ry="6" transform="rotate(-8 24 13)"/>
+          <ellipse cx="36" cy="13" rx="4.2" ry="6" transform="rotate(8 36 13)"/>
+          <ellipse cx="47" cy="24" rx="4.5" ry="6.8" transform="rotate(22 47 24)"/>
+        </svg>
+
+        <!-- L1: 最外圈大圆 + 12 刻度点 -->
+        <svg class="mc-ring mc-ring-1" viewBox="-200 -200 400 400" aria-hidden="true">
+          <circle cx="0" cy="0" r="180" fill="none" stroke="currentColor" stroke-width="1.2" opacity="0.7"/>
+          <circle cx="0" cy="0" r="172" fill="none" stroke="currentColor" stroke-width="0.5" opacity="0.45"/>
+          <g fill="currentColor">
+            <!-- 12 刻度点（钟表式） -->
+            <circle cx="0" cy="-180" r="3"/>
+            <circle cx="90" cy="-156" r="2.4"/>
+            <circle cx="156" cy="-90" r="2.4"/>
+            <circle cx="180" cy="0" r="3"/>
+            <circle cx="156" cy="90" r="2.4"/>
+            <circle cx="90" cy="156" r="2.4"/>
+            <circle cx="0" cy="180" r="3"/>
+            <circle cx="-90" cy="156" r="2.4"/>
+            <circle cx="-156" cy="90" r="2.4"/>
+            <circle cx="-180" cy="0" r="3"/>
+            <circle cx="-156" cy="-90" r="2.4"/>
+            <circle cx="-90" cy="-156" r="2.4"/>
+          </g>
+          <!-- 4 个三角形大装饰（参考图风格） -->
+          <g fill="currentColor" opacity="0.8">
+            <polygon points="0,-198 -8,-184 8,-184"/>
+            <polygon points="198,0 184,-8 184,8"/>
+            <polygon points="0,198 8,184 -8,184"/>
+            <polygon points="-198,0 -184,8 -184,-8"/>
+          </g>
+        </svg>
+
+        <!-- L2: 第二层圆 + 虚线 + 字符 -->
+        <svg class="mc-ring mc-ring-2" viewBox="-200 -200 400 400" aria-hidden="true">
+          <circle cx="0" cy="0" r="148" fill="none" stroke="currentColor" stroke-width="0.8" opacity="0.85" stroke-dasharray="3 6"/>
+          <circle cx="0" cy="0" r="140" fill="none" stroke="currentColor" stroke-width="0.5" opacity="0.5"/>
+          <!-- 8 个对角小三角 -->
+          <g fill="currentColor" opacity="0.7">
+            <polygon points="0,-138 -5,-130 5,-130"/>
+            <polygon points="98,-98 92,-104 92,-92"/>
+            <polygon points="138,0 130,-5 130,5"/>
+            <polygon points="98,98 92,92 92,104"/>
+            <polygon points="0,138 5,130 -5,130"/>
+            <polygon points="-98,98 -92,104 -92,92"/>
+            <polygon points="-138,0 -130,5 -130,-5"/>
+            <polygon points="-98,-98 -92,-92 -92,-104"/>
+          </g>
+        </svg>
+
+        <!-- L3: 六芒星（两个三角形交叠） -->
+        <svg class="mc-ring mc-ring-3" viewBox="-200 -200 400 400" aria-hidden="true">
+          <polygon points="0,-110 95,55 -95,55" fill="none" stroke="currentColor" stroke-width="1.2" opacity="0.85"/>
+          <polygon points="0,110 95,-55 -95,-55" fill="none" stroke="currentColor" stroke-width="1.2" opacity="0.85"/>
+          <circle cx="0" cy="0" r="108" fill="none" stroke="currentColor" stroke-width="0.5" opacity="0.5"/>
+          <!-- 6 顶点小圆 -->
+          <g fill="currentColor">
+            <circle cx="0" cy="-110" r="3.5"/>
+            <circle cx="95" cy="-55" r="3.5"/>
+            <circle cx="95" cy="55" r="3.5"/>
+            <circle cx="0" cy="110" r="3.5"/>
+            <circle cx="-95" cy="55" r="3.5"/>
+            <circle cx="-95" cy="-55" r="3.5"/>
+          </g>
+        </svg>
+
+        <!-- L4: 内圈五芒星 + 圆 -->
+        <svg class="mc-ring mc-ring-4" viewBox="-200 -200 400 400" aria-hidden="true">
+          <circle cx="0" cy="0" r="70" fill="none" stroke="currentColor" stroke-width="0.8" opacity="0.8"/>
+          <polygon points="0,-66 19,-20 63,-20 28,8 41,52 0,26 -41,52 -28,8 -63,-20 -19,-20"
+                   fill="none" stroke="currentColor" stroke-width="1" opacity="0.8"/>
+        </svg>
+
+        <!-- L5: 最里圈金色发光圆环 -->
+        <svg class="mc-ring mc-ring-5" viewBox="-200 -200 400 400" aria-hidden="true">
+          <circle cx="0" cy="0" r="38" fill="none" stroke="currentColor" stroke-width="1.5" opacity="0.95"/>
+          <circle cx="0" cy="0" r="32" fill="none" stroke="currentColor" stroke-width="0.5" opacity="0.6"/>
+          <!-- 中心太阳 + 8 道光芒 -->
+          <circle cx="0" cy="0" r="14" fill="currentColor" opacity="0.9"/>
+          <g stroke="currentColor" stroke-width="1.5" opacity="0.85" stroke-linecap="round">
+            <line x1="0" y1="-26" x2="0" y2="-20"/>
+            <line x1="0" y1="20" x2="0" y2="26"/>
+            <line x1="-26" y1="0" x2="-20" y2="0"/>
+            <line x1="20" y1="0" x2="26" y2="0"/>
+            <line x1="-18" y1="-18" x2="-14" y2="-14"/>
+            <line x1="14" y1="14" x2="18" y2="18"/>
+            <line x1="-18" y1="18" x2="-14" y2="14"/>
+            <line x1="14" y1="-14" x2="18" y2="-18"/>
+          </g>
+        </svg>
+
+        <!-- 角落 paw 印（4 个） -->
+        <svg class="mc-paw mc-paw-tl" viewBox="0 0 60 60" fill="currentColor" aria-hidden="true">
+          <ellipse cx="30" cy="42" rx="11" ry="8.5"/>
+          <ellipse cx="13" cy="26" rx="3.5" ry="5.5" transform="rotate(-22 13 26)"/>
+          <ellipse cx="24" cy="15" rx="3.2" ry="5" transform="rotate(-8 24 15)"/>
+          <ellipse cx="36" cy="15" rx="3.2" ry="5" transform="rotate(8 36 15)"/>
+          <ellipse cx="47" cy="26" rx="3.5" ry="5.5" transform="rotate(22 47 26)"/>
+        </svg>
+        <svg class="mc-paw mc-paw-tr" viewBox="0 0 60 60" fill="currentColor" aria-hidden="true">
+          <ellipse cx="30" cy="42" rx="11" ry="8.5"/>
+          <ellipse cx="13" cy="26" rx="3.5" ry="5.5" transform="rotate(-22 13 26)"/>
+          <ellipse cx="24" cy="15" rx="3.2" ry="5" transform="rotate(-8 24 15)"/>
+          <ellipse cx="36" cy="15" rx="3.2" ry="5" transform="rotate(8 36 15)"/>
+          <ellipse cx="47" cy="26" rx="3.5" ry="5.5" transform="rotate(22 47 26)"/>
+        </svg>
+        <svg class="mc-paw mc-paw-bl" viewBox="0 0 60 60" fill="currentColor" aria-hidden="true">
+          <ellipse cx="30" cy="42" rx="11" ry="8.5"/>
+          <ellipse cx="13" cy="26" rx="3.5" ry="5.5" transform="rotate(-22 13 26)"/>
+          <ellipse cx="24" cy="15" rx="3.2" ry="5" transform="rotate(-8 24 15)"/>
+          <ellipse cx="36" cy="15" rx="3.2" ry="5" transform="rotate(8 36 15)"/>
+          <ellipse cx="47" cy="26" rx="3.5" ry="5.5" transform="rotate(22 47 26)"/>
+        </svg>
+        <svg class="mc-paw mc-paw-br" viewBox="0 0 60 60" fill="currentColor" aria-hidden="true">
+          <ellipse cx="30" cy="42" rx="11" ry="8.5"/>
+          <ellipse cx="13" cy="26" rx="3.5" ry="5.5" transform="rotate(-22 13 26)"/>
+          <ellipse cx="24" cy="15" rx="3.2" ry="5" transform="rotate(-8 24 15)"/>
+          <ellipse cx="36" cy="15" rx="3.2" ry="5" transform="rotate(8 36 15)"/>
+          <ellipse cx="47" cy="26" rx="3.5" ry="5.5" transform="rotate(22 47 26)"/>
+        </svg>
+      </div>
+
+      <p class="sealing-caption" id="sealing-caption">
+        <span class="caption-eyebrow">— the pact awakens —</span>
+        <span class="caption-name" id="sealing-name-self">YOU</span>
+        <span class="caption-amp">&amp;</span>
+        <span class="caption-name" id="sealing-name-other">THEM</span>
+        <span class="caption-line">sealed by <span class="caption-sigil" id="sealing-sigil">♆</span></span>
+      </p>
+    </div>
+  </div>
+
+  <!-- ============ VIEW 6: Pact Active (契约书 + 能量条) ============ -->
+  <div id="view-pact" class="view view-dark">
+    <div class="bg-stars"></div>
+    <div class="floating-mist"></div>
+    <div class="gold-particles" data-particles="12"></div>
+    <div class="drifting-words" data-drift="11"></div>
+
+    <div class="pact-document" id="pact-document">
+      <div class="pact-doc-header">
+        <span class="pact-doc-sigil" id="pact-doc-sigil">♆</span>
+        <p class="pact-doc-eyebrow">— sealed —</p>
+        <h2 class="pact-doc-title" id="pact-doc-title">The Pact of Twin Flame</h2>
+        <p class="pact-doc-subtitle" id="pact-doc-subtitle">Mirror Souls</p>
+      </div>
+
+      <div class="pact-doc-names">
+        <div class="pact-doc-name" id="pact-doc-name-self">YOU</div>
+        <div class="pact-doc-amp">&amp;</div>
+        <div class="pact-doc-name" id="pact-doc-name-other">THEM</div>
+      </div>
+
+      <p class="pact-doc-body" id="pact-doc-body">
+        The two of you are mirror souls...
+      </p>
+
+      <div class="pact-doc-crystal">
+        <div class="crystal-label">
+          <span>✦ Crystal Bond</span>
+          <span id="crystal-progress-text">3 / 10</span>
+        </div>
+        <div class="crystal-bar">
+          <div class="crystal-fill" id="crystal-fill" style="width: 30%;"></div>
+          <div class="crystal-shimmer"></div>
+        </div>
+        <p class="crystal-hint" id="crystal-hint">Study together to grow the crystal. At 10/10, the pact may cast a blessing.</p>
+      </div>
+
+      <div class="pact-doc-footer">
+        <div class="pact-doc-paw">
+          <svg viewBox="0 0 60 60" fill="currentColor" aria-hidden="true">
+            <ellipse cx="30" cy="42" rx="13.5" ry="10.5"/>
+            <ellipse cx="13" cy="24" rx="4.5" ry="6.8" transform="rotate(-22 13 24)"/>
+            <ellipse cx="24" cy="13" rx="4.2" ry="6" transform="rotate(-8 24 13)"/>
+            <ellipse cx="36" cy="13" rx="4.2" ry="6" transform="rotate(8 36 13)"/>
+            <ellipse cx="47" cy="24" rx="4.5" ry="6.8" transform="rotate(22 47 24)"/>
+          </svg>
+        </div>
+        <div class="pact-doc-witness">
+          <p>witnessed &amp; pawed by</p>
+          <p class="witness-name">Solvi</p>
+        </div>
+        <p class="pact-doc-date" id="pact-doc-date">— forged this 26th of May, 2026 —</p>
+      </div>
+    </div>
+
+    <div class="pact-actions">
+      <button class="primary-btn" data-action="enter-study">✦ Study together →</button>
+      <button class="ghost-btn" data-action="screenshot">📸 Save the pact</button>
+    </div>
+  </div>
+
+  <!-- ============ VIEW 7: Pact Studio Hub (Soul Pact 主控台 - dark) ============ -->
+  <div id="view-study" class="view view-dark">
+    <div class="bg-stars"></div>
+    <div class="floating-mist"></div>
+    <div class="gold-particles" data-particles="9"></div>
+    <div class="drifting-words" data-drift="7"></div>
+
+    <div class="hub-stage">
+      <div class="hub-header">
+        <div class="hub-orbs">
+          <div class="hub-orb hub-orb-self">
+            <span class="hub-orb-name" id="hub-name-self">MIRA</span>
+          </div>
+          <div class="hub-sigil-wrap" id="hub-sigil-wrap"></div>
+          <div class="hub-orb hub-orb-other">
+            <span class="hub-orb-name" id="hub-name-other">THEO</span>
+          </div>
+        </div>
+        <p class="hub-eyebrow">— The Pact of —</p>
+        <h2 class="hub-title" id="hub-pact-name">The Anchor</h2>
+        <p class="hub-subtitle" id="hub-pact-sub">They Keep Me Sane</p>
+        <div class="hub-progress">
+          <div class="hub-progress-bar"><div class="hub-progress-fill" id="hub-progress-fill" style="width:40%"></div></div>
+          <p class="hub-progress-text">✦ <span id="hub-crystal-text">4 / 10</span> · the bond is forming</p>
+        </div>
+      </div>
+
+      <div class="hub-rituals">
+        <button class="ritual-card ritual-primary" data-action="enter-study">
+          <div class="ritual-card-inner">
+            <span class="ritual-icon">📖</span>
+            <span class="ritual-name">Begin Tonight's Study</span>
+            <span class="ritual-sub">Study together, even apart. Earn a crystal.</span>
+          </div>
+          <span class="ritual-arrow">→</span>
+        </button>
+
+        <button class="ritual-card" data-action="open-diary">
+          <div class="ritual-card-inner">
+            <span class="ritual-icon">📜</span>
+            <span class="ritual-name">Pact Diary</span>
+            <span class="ritual-sub" id="diary-preview">3 new soul notes from Theo. Only readable here.</span>
+          </div>
+          <span class="ritual-badge">3 unread</span>
+        </button>
+
+        <button class="ritual-card" data-action="open-oracle">
+          <div class="ritual-card-inner">
+            <span class="ritual-icon">🔮</span>
+            <span class="ritual-name">Solvi's Oracle Note</span>
+            <span class="ritual-sub" id="oracle-preview">"I saw Mira pause on page 78. Theo, what page were you on?"</span>
+          </div>
+          <span class="ritual-badge">today</span>
+        </button>
+
+        <button class="ritual-card" data-action="open-lockscreen">
+          <div class="ritual-card-inner">
+            <span class="ritual-icon">📱</span>
+            <span class="ritual-name">Shared Sigil Lockscreen</span>
+            <span class="ritual-sub">Set the pact on both your phones. So you remember.</span>
+          </div>
+          <span class="ritual-badge ritual-badge-new">new</span>
+        </button>
+      </div>
+
+      <p class="hub-footer">— witnessed by Solvi · sealed by paw and name —</p>
+    </div>
+  </div>
+
+  <!-- ============ VIEW 7b: AI Study Session (从 Hub 跳入) ============ -->
+  <div id="view-ai-study" class="view view-light">
+    <aside class="sidebar">
+      <div class="sidebar-logo">
+        <img src="assets/solvely-logo.png" alt="" class="logo-icon">
+        <span class="logo-text">Solvely.ai</span>
+      </div>
+      <nav class="sidebar-nav">
+        <a href="#" class="nav-item">🏠 Home</a>
+        <a href="#" class="nav-item active">📖 AI Study</a>
+        <a href="#" class="nav-item">📝 AI Live Notes</a>
+        <a href="#" class="nav-item">✨ AI Humanizer</a>
+        <a href="#" class="nav-item">🎯 Exam Predictor</a>
+        <a href="#" class="nav-item">🎮 Mini Games</a>
+        <a href="#" class="nav-item nav-item-new"><span class="nav-sigil">❖</span> Soul Pact <span class="badge-new">ACTIVE</span></a>
+        <a href="#" class="nav-item">🔮 Ask Solvi</a>
+        <a href="#" class="nav-item">📂 Others</a>
+      </nav>
+      <div class="sidebar-bottom">
+        <button class="upgrade-btn">
+          <span class="discount">57%<br>OFF</span>
+          ⚡ Upgrade
+        </button>
+        <div class="user-badge">
+          <div class="user-avatar">U</div>
+          <span>User_pw5Hk3</span>
+        </div>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <h2 class="study-title">📖 AI Study Session</h2>
+      <div class="study-mock-area">
+        <div class="study-question">
+          <div class="q-header">
+            <p class="q-label" id="q-label">Question #1 / 8</p>
+            <p class="q-subject" id="q-subject">📐 Math</p>
+          </div>
+          <p class="q-text" id="q-text">Loading...</p>
+          <div class="q-options" id="q-options"></div>
+          <div class="q-feedback" id="q-feedback"></div>
+          <button class="study-btn" id="check-btn">Check Answer</button>
+        </div>
+      </div>
+    </main>
+
+    <div class="corner-pact" id="corner-pact">
+      <div class="corner-pact-header">
+        <span class="corner-sigil" id="corner-sigil">♆</span>
+        <span class="corner-title" id="corner-title">Twin Flame</span>
+      </div>
+      <div class="corner-pact-orbs">
+        <div class="corner-orb corner-orb-self">
+          <span class="corner-orb-name" id="corner-name-self">YOU</span>
+          <span class="corner-orb-meta" id="corner-meta-self">studying now</span>
+        </div>
+        <div class="corner-chain">
+          <svg viewBox="0 0 36 14" width="36" height="14" fill="none" stroke="currentColor" stroke-width="1.2">
+            <circle cx="11" cy="7" r="5" />
+            <circle cx="25" cy="7" r="5" />
+          </svg>
+        </div>
+        <div class="corner-orb corner-orb-other">
+          <span class="corner-orb-name" id="corner-name-other">EMMA</span>
+          <span class="corner-orb-meta" id="corner-meta-other">studying now too</span>
+        </div>
+      </div>
+      <div class="corner-crystal">
+        <div class="corner-crystal-bar">
+          <div class="corner-crystal-fill" id="corner-crystal-fill" style="width: 40%;"></div>
+        </div>
+        <p class="corner-crystal-text"><span id="corner-crystal-progress">4 / 10</span> &middot; crystal growing</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ VIEW 7c: Pact Diary (灵魂日记) ============ -->
+  <div id="view-diary" class="view view-dark">
+    <div class="bg-stars"></div>
+    <div class="floating-mist"></div>
+    <div class="gold-particles" data-particles="11"></div>
+    <div class="drifting-words" data-drift="11"></div>
+
+    <div class="diary-stage">
+      <button class="back-link" data-action="back-hub">← back to the pact</button>
+      <div class="diary-header">
+        <p class="diary-eyebrow">— sealed in ink —</p>
+        <h2 class="diary-title">The Pact Diary</h2>
+        <p class="diary-sub">Notes between <span id="diary-name-self">Mira</span> & <span id="diary-name-other">Theo</span> · only readable here</p>
+      </div>
+      <div class="diary-timeline" id="diary-timeline"></div>
+      <div class="diary-compose">
+        <p class="diary-compose-label">Leave a note for <span id="diary-compose-name">Theo</span> —</p>
+        <textarea class="diary-textarea" id="diary-textarea" placeholder="they'll see it after their next study session…" maxlength="140"></textarea>
+        <div class="diary-compose-row">
+          <span class="diary-charcount"><span id="diary-charcount">0</span> / 140</span>
+          <button class="diary-send" id="diary-send-btn" data-action="seal-diary-note">Seal this note ◐◑</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ VIEW 7d: Solvi's Oracle Note ============ -->
+  <div id="view-oracle" class="view view-dark">
+    <div class="bg-stars"></div>
+    <div class="floating-mist"></div>
+    <div class="gold-particles" data-particles="12"></div>
+    <div class="drifting-words" data-drift="11"></div>
+
+    <div class="oracle-stage">
+      <button class="back-link" data-action="back-hub">← back to the pact</button>
+      <div class="oracle-card">
+        <img src="assets/solvi-mystic.png" alt="Solvi" class="oracle-solvi">
+        <div class="oracle-meta">
+          <span class="oracle-date" id="oracle-date">Solvi's note · today, after dusk</span>
+          <span class="oracle-pact-name" id="oracle-pact-meta">The Anchor · sealed 3 days ago</span>
+        </div>
+        <p class="oracle-text" id="oracle-text">"I saw Mira pause on page 78. Theo, what page were you on?"</p>
+        <div class="oracle-nav">
+          <button class="oracle-nav-btn" id="oracle-prev" data-action="oracle-prev">← older notes</button>
+          <span class="oracle-page" id="oracle-page">1 / 12</span>
+          <button class="oracle-nav-btn" id="oracle-next" data-action="oracle-next">newer →</button>
+        </div>
+      </div>
+      <p class="oracle-footer">Solvi observes the pact while you sleep. These notes appear at random hours. <br>Don't ignore them.</p>
+    </div>
+  </div>
+
+  <!-- ============ VIEW 7e: Shared Sigil Lockscreen ============ -->
+  <div id="view-lockscreen" class="view view-dark">
+    <div class="bg-stars"></div>
+    <div class="floating-mist"></div>
+    <div class="gold-particles" data-particles="11"></div>
+    <div class="drifting-words" data-drift="11"></div>
+
+    <div class="lockscreen-stage">
+      <button class="back-link" data-action="back-hub">← back to the pact</button>
+      <div class="lockscreen-header">
+        <p class="diary-eyebrow">— make it physical —</p>
+        <h2 class="diary-title">Shared Sigil Lockscreen</h2>
+        <p class="diary-sub">Drop in a selfie of each of you. Solvi blends them into a matching pair of lockscreens — yours and theirs.</p>
+      </div>
+
+      <!-- 照片上传槽（两个），上传后照片显示在 iPhone 屏的背景 -->
+      <div class="photo-uploads">
+        <div class="photo-slot" data-photo="self">
+          <input type="file" accept="image/*" id="photo-input-self" hidden>
+          <label for="photo-input-self" class="photo-slot-label">
+            <div class="photo-slot-preview" id="photo-preview-self">
+              <span class="photo-slot-icon">+</span>
+            </div>
+            <span class="photo-slot-name" id="photo-slot-name-self">Upload your selfie</span>
+            <span class="photo-slot-hint">tap to choose a photo</span>
+          </label>
+        </div>
+        <div class="photo-slot-divider">&amp;</div>
+        <div class="photo-slot" data-photo="other">
+          <input type="file" accept="image/*" id="photo-input-other" hidden>
+          <label for="photo-input-other" class="photo-slot-label">
+            <div class="photo-slot-preview" id="photo-preview-other">
+              <span class="photo-slot-icon">+</span>
+            </div>
+            <span class="photo-slot-name" id="photo-slot-name-other">Upload their photo</span>
+            <span class="photo-slot-hint">tap to choose a photo</span>
+          </label>
+        </div>
+      </div>
+      <div class="lockscreens-pair">
+        <div class="iphone-wrap">
+          <div class="iphone-frame">
+            <div class="iphone-notch"></div>
+            <div class="iphone-screen lockscreen-self">
+              <!-- 用户上传的对方照片作为壁纸背景（默认 placeholder）-->
+              <div class="iphone-bg-photo" id="iphone-bg-self"></div>
+              <div class="iphone-bg-overlay"></div>
+              <div class="lock-status-bar">
+                <span class="lock-signal">●●●● ▾</span>
+                <span class="lock-battery">96 ◼</span>
+              </div>
+              <div class="lock-time">11:11</div>
+              <div class="lock-date">Friday · May 26</div>
+              <div class="lock-pact-block">
+                <div class="lock-sigil-wrap" id="lock-sigil-self"></div>
+                <div class="lock-pact-name" id="lock-pact-name-self">The Anchor</div>
+                <div class="lock-bond-line"><span id="lock-name-self">Mira</span> & <span id="lock-name-other-1">Theo</span></div>
+                <div class="lock-crystal-bar"><div class="lock-crystal-fill" id="lock-crystal-fill-1" style="width:40%"></div></div>
+                <div class="lock-status-text"><span id="lock-crystal-1">4 / 10 crystals</span> · the bond is forming</div>
+              </div>
+              <div class="lock-bottom">
+                <div class="lock-flashlight">▼</div>
+                <div class="lock-camera">▼</div>
+              </div>
+            </div>
+          </div>
+          <p class="iphone-label"><span id="lock-name-self-label">Mira</span>'s phone <span class="phone-bg-tag">— with their photo</span></p>
+        </div>
+
+        <div class="iphone-wrap">
+          <div class="iphone-frame">
+            <div class="iphone-notch"></div>
+            <div class="iphone-screen lockscreen-other">
+              <div class="iphone-bg-photo" id="iphone-bg-other"></div>
+              <div class="iphone-bg-overlay"></div>
+              <div class="lock-status-bar">
+                <span class="lock-signal">●●●● ▾</span>
+                <span class="lock-battery">73 ◼</span>
+              </div>
+              <div class="lock-time" id="lock-time-other">2:11</div>
+              <div class="lock-date">Friday · May 26</div>
+              <div class="lock-pact-block">
+                <div class="lock-sigil-wrap" id="lock-sigil-other"></div>
+                <div class="lock-pact-name" id="lock-pact-name-other">The Anchor</div>
+                <div class="lock-bond-line"><span id="lock-name-other-2">Theo</span> & <span id="lock-name-self-2">Mira</span></div>
+                <div class="lock-crystal-bar"><div class="lock-crystal-fill" id="lock-crystal-fill-2" style="width:40%"></div></div>
+                <div class="lock-status-text"><span id="lock-crystal-2">4 / 10 crystals</span> · the bond is forming</div>
+              </div>
+              <div class="lock-bottom">
+                <div class="lock-flashlight">▼</div>
+                <div class="lock-camera">▼</div>
+              </div>
+            </div>
+          </div>
+          <p class="iphone-label"><span id="lock-name-other-label">Theo</span>'s phone <span class="phone-bg-tag">— with your photo</span></p>
+        </div>
+      </div>
+
+      <div class="lockscreen-actions">
+        <button class="primary-btn" data-action="download-lockscreen">Download wallpaper ↓</button>
+        <button class="secondary-btn" data-action="send-lockscreen">Send to Theo →</button>
+      </div>
+      <p class="lockscreen-note">A whisper of the pact, every time the screen lights up.</p>
+    </div>
+  </div>
+
+  <!-- ============ VIEW 8: Pact Status (3 life states) ============ -->
+  <div id="view-status" class="view view-dark">
+    <div class="bg-stars"></div>
+    <div class="floating-mist"></div>
+    <div class="gold-particles" data-particles="11"></div>
+    <div class="drifting-words" data-drift="11"></div>
+
+    <div class="status-stage" id="status-stage">
+      <!-- State A: BONDED (fresh) -->
+      <div class="status-card status-bonded" data-state="bonded">
+        <div class="status-orbs">
+          <div class="status-orb status-orb-glow">
+            <span id="status-name-self-bonded">YOU</span>
+          </div>
+          <div class="status-link status-link-bright">
+            <span id="status-sigil-bonded">♆</span>
+          </div>
+          <div class="status-orb status-orb-glow">
+            <span id="status-name-other-bonded">EMMA</span>
+          </div>
+        </div>
+        <h2 class="status-title">The bond is fresh.</h2>
+        <p class="status-sub" id="status-sub-bonded">Twin Flame &middot; sealed today</p>
+        <div class="status-crystal">
+          <span class="crystal-icon crystal-icon-small">✦</span>
+          <span>1 / 10 &middot; just beginning to gather</span>
+        </div>
+        <p class="status-body">
+          Solvi notes: <em>your first study session together is the loudest one. Make it tonight, while the ink is still wet.</em>
+        </p>
+      </div>
+
+      <!-- State B: GLOWING (full crystal) -->
+      <div class="status-card status-glowing" data-state="glowing" style="display:none;">
+        <div class="status-orbs">
+          <div class="status-orb status-orb-radiant">
+            <span id="status-name-self-glowing">YOU</span>
+          </div>
+          <div class="status-link status-link-radiant">
+            <span id="status-sigil-glowing">♆</span>
+          </div>
+          <div class="status-orb status-orb-radiant">
+            <span id="status-name-other-glowing">EMMA</span>
+          </div>
+        </div>
+        <h2 class="status-title">The crystal is full.</h2>
+        <p class="status-sub" id="status-sub-glowing">Twin Flame &middot; 14 nights together</p>
+        <div class="status-crystal status-crystal-full">
+          <span class="crystal-icon crystal-icon-small">✦</span>
+          <span>10 / 10 &middot; ready to cast</span>
+        </div>
+        <p class="status-body">
+          Solvi notes: <em>spend the blessing tonight. Write a single sentence about them — true, ungentle, and only for the two of you. The pact will hold it.</em>
+        </p>
+        <button class="primary-btn" data-action="cast-blessing">✦ Cast the blessing</button>
+      </div>
+
+      <!-- State C: CRACKING (broken) -->
+      <div class="status-card status-cracking" data-state="cracking" style="display:none;">
+        <div class="status-orbs">
+          <div class="status-orb status-orb-dim">
+            <span id="status-name-self-cracking">YOU</span>
+          </div>
+          <div class="status-link status-link-broken">
+            <span id="status-sigil-cracking">♆</span>
+            <div class="crack-line crack-line-1"></div>
+            <div class="crack-line crack-line-2"></div>
+          </div>
+          <div class="status-orb status-orb-dim">
+            <span id="status-name-other-cracking">EMMA</span>
+          </div>
+        </div>
+        <h2 class="status-title status-title-dim">The pact is wavering.</h2>
+        <p class="status-sub" id="status-sub-cracking">Twin Flame &middot; 7 nights of silence</p>
+        <div class="status-crystal status-crystal-dim">
+          <span class="crystal-icon crystal-icon-small">✦</span>
+          <span>2 / 10 &middot; light is leaking</span>
+        </div>
+        <p class="status-body status-body-dim" id="status-body-cracking">
+          Solvi notes: <em>the mirror has gone cold. One of you stopped looking back. To restore the flame, you must each light it alone — three nights, three pages — before the bond will accept you again.</em>
+        </p>
+        <button class="ghost-btn" data-action="restore-pact">↺ Begin to mend</button>
+      </div>
+    </div>
+
+    <div class="status-toggle">
+      <button class="status-toggle-btn active" data-status-state="bonded">◷ Bonded</button>
+      <button class="status-toggle-btn" data-status-state="glowing">✦ Glowing</button>
+      <button class="status-toggle-btn" data-status-state="cracking">⚠ Cracking</button>
+    </div>
+  </div>
+
+  <!-- ============ Demo Toolbar (左下角浮动) ============ -->
+  <div id="demo-toolbar" class="demo-toolbar">
+    <button class="toolbar-toggle" id="toolbar-toggle">🎬</button>
+    <div class="toolbar-panel" id="toolbar-panel">
+      <div class="toolbar-header">
+        <span>🎬 Demo Mode</span>
+        <span class="toolbar-hint">For ambassadors recording videos</span>
+      </div>
+
+      <div class="toolbar-section">
+        <p class="toolbar-label">Jump to screen</p>
+        <div class="toolbar-buttons">
+          <button data-goto="home">1. Home</button>
+          <button data-goto="entry">2. Entry</button>
+          <button data-goto="choose">3. Choose</button>
+          <button data-goto="naming">4. Naming</button>
+          <button data-goto="sealing">5. Sealing</button>
+          <button data-goto="pact">6. Pact</button>
+          <button data-goto="study">7. Study</button>
+          <button data-goto="status">8. Status</button>
+        </div>
+      </div>
+
+      <div class="toolbar-section">
+        <p class="toolbar-label">Pick a pact</p>
+        <select id="pick-pact-select">
+          <option value="random" selected>🎲 Random (from 3 pacts)</option>
+          <option value="0">1 · Mirror Souls (we share a brain)</option>
+          <option value="1">2 · The Anchor (they keep me sane)</option>
+          <option value="2">3 · The Lighthouse (different timezones)</option>
+        </select>
+      </div>
+
+      <div class="toolbar-section">
+        <p class="toolbar-label">Preset names (one click)</p>
+        <div class="toolbar-buttons">
+          <button data-preset="emma">Emma &amp; Lily</button>
+          <button data-preset="jake">Sarah &amp; Jake</button>
+          <button data-preset="ghost">__ &amp; ____</button>
+          <button data-preset="custom">Custom...</button>
+        </div>
+      </div>
+
+      <div class="toolbar-section">
+        <p class="toolbar-label">Pact life state</p>
+        <div class="toolbar-buttons">
+          <button data-status-state="bonded">◷ Bonded</button>
+          <button data-status-state="glowing">✦ Glowing</button>
+          <button data-status-state="cracking">⚠ Cracking</button>
+        </div>
+      </div>
+
+      <div class="toolbar-section">
+        <p class="toolbar-label">Speed controls</p>
+        <button class="toolbar-action" data-action="auto-sign">✎ Auto-sign (for naming view)</button>
+        <button class="toolbar-action" data-action="skip-sealing">⏩ Skip sealing animation</button>
+        <button class="toolbar-action" data-action="random-pact">🔄 Random pact + names</button>
+      </div>
+
+      <div class="toolbar-section">
+        <button class="toolbar-action toolbar-reset" data-action="reset-all">⏮ Reset everything</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/app.js"></script>
+</body>
+</html>
